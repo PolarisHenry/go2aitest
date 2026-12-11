@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "requirement": "示例：优惠券批量核销上限（100 张）",
+  "designer": "demo-qa-worker",
+  "revisions": {
+    "coupon-service": "1234567abcdef"
+  },
+  "sources": [
+    {
+      "id": "SRC-COUPON",
+      "reference": "spec.md"
+    }
+  ],
+  "coverage_review": {
+    "status": "pending"
+  },
+  "scenarios": [
+    {
+      "id": "SC-COUPON-LIMIT",
+      "title": "批量核销 100 张以内接受，超过 100 张整批拒绝且无部分写入",
+      "source_ids": [
+        "SRC-COUPON"
+      ],
+      "applicable": true,
+      "tags": [
+        "integration",
+        "ui"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-01",
+      "title": "恰好 100 张优惠券批量核销成功",
+      "scenario_ids": [
+        "SC-COUPON-LIMIT"
+      ],
+      "source_ids": [
+        "SRC-COUPON"
+      ],
+      "expectation": "提交 100 张未核销优惠券后全部更新为已核销，返回 accepted 及计数 100",
+      "review": {
+        "status": "pending"
+      },
+      "whitebox": {
+        "status": "pending"
+      },
+      "api": {
+        "status": "pending"
+      },
+      "ui": {
+        "status": "pending"
+      },
+      "quality": {
+        "rule_ids": [
+          "RULE-LIMIT-100"
+        ],
+        "risk_ids": [
+          "RISK-PARTIAL-REDEEM"
+        ],
+        "dimension_ids": [
+          "normal",
+          "boundary"
+        ],
+        "priority": "P1",
+        "preconditions": "测试租户 T1 下存在 100 张状态为未核销的优惠券 C001-C100",
+        "steps": [
+          "在优惠券列表勾选 C001-C100 共 100 张后点击【批量核销】",
+          "记录请求载荷数量与返回结果，刷新列表核对状态"
+        ],
+        "assertions": [
+          {
+            "target": "response.status",
+            "operator": "eq",
+            "expected": "accepted",
+            "observation": "读取批量核销接口响应体 status 字段"
+          },
+          {
+            "target": "response.redeemed_count",
+            "operator": "eq",
+            "expected": 100,
+            "observation": "读取批量核销接口响应体 redeemed_count 字段"
+          }
+        ],
+        "failure_probe": "若上限比较符误写为 < 100，则提交 100 张会被错误拒绝导致 response.status 断言失败",
+        "cleanup": "将 C001-C100 恢复为未核销状态并核对数量一致"
+      }
+    },
+    {
+      "id": "TC-02",
+      "title": "超过上限 101 张优惠券整批拒绝且零写入",
+      "scenario_ids": [
+        "SC-COUPON-LIMIT"
+      ],
+      "source_ids": [
+        "SRC-COUPON"
+      ],
+      "expectation": "提交 101 张优惠券时整批拒绝，提示上限文案且数据库无任何优惠券被核销",
+      "review": {
+        "status": "pending"
+      },
+      "whitebox": {
+        "status": "pending"
+      },
+      "api": {
+        "status": "pending"
+      },
+      "ui": {
+        "status": "pending"
+      },
+      "quality": {
+        "rule_ids": [
+          "RULE-LIMIT-100"
+        ],
+        "risk_ids": [
+          "RISK-PARTIAL-REDEEM"
+        ],
+        "dimension_ids": [
+          "boundary",
+          "negative",
+          "capacity"
+        ],
+        "priority": "P1",
+        "preconditions": "测试租户 T1 下存在 101 张状态为未核销的优惠券 C001-C101",
+        "steps": [
+          "提交 C001-C101 共 101 张优惠券触发批量核销",
+          "检查页面提示文案与 101 张优惠券当前状态"
+        ],
+        "assertions": [
+          {
+            "target": "ui.toast",
+            "operator": "contains",
+            "expected": "单次最多支持核销 100 张优惠券",
+            "observation": "观察页面顶部提示文案"
+          },
+          {
+            "target": "db.redeemed_count",
+            "operator": "eq",
+            "expected": 0,
+            "observation": "查询 C001-C101 中已核销状态的数量"
+          }
+        ],
+        "failure_probe": "若后端仅截断前 100 张写入后再报错，db.redeemed_count 断言为 100 而失败",
+        "cleanup": "只读校验无写入；若发现部分核销则记录证据后回滚状态"
+      }
+    }
+  ],
+  "evidence": [],
+  "design": {
+    "rules": [
+      {
+        "id": "RULE-LIMIT-100",
+        "statement": "单次批量核销允许 0 至 100 张，超过 100 张整批拒绝且零写入",
+        "source_ids": [
+          "SRC-COUPON"
+        ],
+        "status": "confirmed"
+      }
+    ],
+    "risks": [
+      {
+        "id": "RISK-PARTIAL-REDEEM",
+        "impact": "超限后截断写入导致部分优惠券被误核销",
+        "priority": "P1"
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "normal",
+        "applicable": true,
+        "reason": "需覆盖上限以内的正常批量核销"
+      },
+      {
+        "id": "boundary",
+        "applicable": true,
+        "reason": "100 张与 101 张为规则临界点"
+      },
+      {
+        "id": "negative",
+        "applicable": true,
+        "reason": "超限输入必须整批拒绝并提示文案"
+      },
+      {
+        "id": "lifecycle",
+        "applicable": false,
+        "reason": "本示例仅验证单次批量核销阈值，不涉及核销后撤销流程"
+      },
+      {
+        "id": "timing",
+        "applicable": false,
+        "reason": "同步请求单次阈值拦截，不涉及异步回调竞争"
+      },
+      {
+        "id": "isolation",
+        "applicable": false,
+        "reason": "测试集中在单一租户 T1 阈值行为"
+      },
+      {
+        "id": "downstream",
+        "applicable": false,
+        "reason": "本示例无下游异步结算推送"
+      },
+      {
+        "id": "capacity",
+        "applicable": true,
+        "reason": "101 张触发单批数量容量保护"
+      }
+    ]
+  },
+  "system_context": {
+    "mode": "isolated",
+    "reference": "spec.md",
+    "reason": "开源框架自带的可运行合成示例，无真实业务仓库依赖"
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "schema_version": 2,
+  "requirement": "合成案例：本地批量计数上限",
+  "designer": "example-designer",
+  "revisions": {
+    "synthetic-counter": "abcdef1234567"
+  },
+  "sources": [
+    {
+      "id": "SRC-LIMIT",
+      "reference": "design-v2-source.md"
+    }
+  ],
+  "coverage_review": {
+    "status": "pending"
+  },
+  "scenarios": [
+    {
+      "id": "SC-LIMIT",
+      "title": "上限以内返回计数，超过上限拒绝且不写入",
+      "source_ids": [
+        "SRC-LIMIT"
+      ],
+      "applicable": true,
+      "tags": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-0",
+      "title": "空列表按规则返回零计数",
+      "scenario_ids": [
+        "SC-LIMIT"
+      ],
+      "source_ids": [
+        "SRC-LIMIT"
+      ],
+      "expectation": "0条合法输入被接受且计数0",
+      "review": {
+        "status": "pending"
+      },
+      "whitebox": {
+        "status": "pending"
+      },
+      "api": {
+        "status": "pending"
+      },
+      "ui": {
+        "status": "pending"
+      },
+      "quality": {
+        "rule_ids": [
+          "RULE-LIMIT"
+        ],
+        "risk_ids": [
+          "RISK-PARTIAL"
+        ],
+        "dimension_ids": [
+          "normal",
+          "boundary"
+        ],
+        "priority": "P1",
+        "preconditions": "无外部依赖的本地纯函数，输入为连续整数构成的独立列表",
+        "steps": [
+          "调用count_batch([])并保存返回对象"
+        ],
+        "assertions": [
+          {
+            "target": "result.status",
+            "operator": "eq",
+            "expected": "accepted",
+            "observation": "读取本地返回对象status"
+          },
+          {
+            "target": "result.written",
+            "operator": "eq",
+            "expected": 0,
+            "observation": "读取本地返回对象written"
+          }
+        ],
+        "failure_probe": "若错误拒绝空集，status断言失败；若把空集默认值写成1，written断言失败",
+        "cleanup": "纯函数，无文件或数据库写入，无需清理"
+      }
+    },
+    {
+      "id": "TC-99",
+      "title": "独立输入99条验证上限",
+      "scenario_ids": [
+        "SC-LIMIT"
+      ],
+      "source_ids": [
+        "SRC-LIMIT"
+      ],
+      "expectation": "99条时接受且计数99",
+      "review": {
+        "status": "pending"
+      },
+      "whitebox": {
+        "status": "pending"
+      },
+      "api": {
+        "status": "pending"
+      },
+      "ui": {
+        "status": "pending"
+      },
+      "quality": {
+        "rule_ids": [
+          "RULE-LIMIT"
+        ],
+        "risk_ids": [
+          "RISK-PARTIAL"
+        ],
+        "dimension_ids": [
+          "normal",
+          "boundary"
+        ],
+        "priority": "P1",
+        "preconditions": "无外部依赖的本地纯函数，输入为连续整数构成的独立列表",
+        "steps": [
+          "调用count_batch(list(range(99)))并保存返回对象"
+        ],
+        "assertions": [
+          {
+            "target": "result.status",
+            "operator": "eq",
+            "expected": "accepted",
+            "observation": "读取本地返回对象status"
+          },
+          {
+            "target": "result.written",
+            "operator": "eq",
+            "expected": 99,
+            "observation": "读取本地返回对象written"
+          }
+        ],
+        "failure_probe": "若把上限比较符写成>=，100条断言失败；若截断101条仍写入100，101条written断言失败",
+        "cleanup": "纯函数，无文件或数据库写入，无需清理"
+      }
+    },
+    {
+      "id": "TC-100",
+      "title": "独立输入100条验证上限",
+      "scenario_ids": [
+        "SC-LIMIT"
+      ],
+      "source_ids": [
+        "SRC-LIMIT"
+      ],
+      "expectation": "100条时接受且计数100",
+      "review": {
+        "status": "pending"
+      },
+      "whitebox": {
+        "status": "pending"
+      },
+      "api": {
+        "status": "pending"
+      },
+      "ui": {
+        "status": "pending"
+      },
+      "quality": {
+        "rule_ids": [
+          "RULE-LIMIT"
+        ],
+        "risk_ids": [
+          "RISK-PARTIAL"
+        ],
+        "dimension_ids": [
+          "normal",
+          "boundary"
+        ],
+        "priority": "P1",
+        "preconditions": "无外部依赖的本地纯函数，输入为连续整数构成的独立列表",
+        "steps": [
+          "调用count_batch(list(range(100)))并保存返回对象"
+        ],
+        "assertions": [
+          {
+            "target": "result.status",
+            "operator": "eq",
+            "expected": "accepted",
+            "observation": "读取本地返回对象status"
+          },
+          {
+            "target": "result.written",
+            "operator": "eq",
+            "expected": 100,
+            "observation": "读取本地返回对象written"
+          }
+        ],
+        "failure_probe": "若把上限比较符写成>=，100条断言失败；若截断101条仍写入100，101条written断言失败",
+        "cleanup": "纯函数，无文件或数据库写入，无需清理"
+      }
+    },
+    {
+      "id": "TC-101",
+      "title": "独立输入101条验证上限",
+      "scenario_ids": [
+        "SC-LIMIT"
+      ],
+      "source_ids": [
+        "SRC-LIMIT"
+      ],
+      "expectation": "101条时拒绝且写入0条",
+      "review": {
+        "status": "pending"
+      },
+      "whitebox": {
+        "status": "pending"
+      },
+      "api": {
+        "status": "pending"
+      },
+      "ui": {
+        "status": "pending"
+      },
+      "quality": {
+        "rule_ids": [
+          "RULE-LIMIT"
+        ],
+        "risk_ids": [
+          "RISK-PARTIAL"
+        ],
+        "dimension_ids": [
+          "boundary",
+          "negative",
+          "capacity"
+        ],
+        "priority": "P1",
+        "preconditions": "无外部依赖的本地纯函数，输入为连续整数构成的独立列表",
+        "steps": [
+          "调用count_batch(list(range(101)))并保存返回对象"
+        ],
+        "assertions": [
+          {
+            "target": "result.status",
+            "operator": "eq",
+            "expected": "rejected",
+            "observation": "读取本地返回对象status"
+          },
+          {
+            "target": "result.written",
+            "operator": "eq",
+            "expected": 0,
+            "observation": "读取本地返回对象written"
+          }
+        ],
+        "failure_probe": "若把上限比较符写成>=，100条断言失败；若截断101条仍写入100，101条written断言失败",
+        "cleanup": "纯函数，无文件或数据库写入，无需清理"
+      }
+    }
+  ],
+  "evidence": [],
+  "design": {
+    "rules": [
+      {
+        "id": "RULE-LIMIT",
+        "statement": "0至100条返回accepted及计数，101条及以上拒绝且写入数0",
+        "source_ids": [
+          "SRC-LIMIT"
+        ],
+        "status": "confirmed"
+      }
+    ],
+    "risks": [
+      {
+        "id": "RISK-PARTIAL",
+        "impact": "超过上限仍截断写入导致部分数据被错误接受",
+        "priority": "P1"
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "normal",
+        "applicable": true,
+        "reason": "本地计数应接受合法条数"
+      },
+      {
+        "id": "boundary",
+        "applicable": true,
+        "reason": "100是独立规则的上限"
+      },
+      {
+        "id": "negative",
+        "applicable": true,
+        "reason": "超限必须拒绝且无写入"
+      },
+      {
+        "id": "lifecycle",
+        "applicable": false,
+        "reason": "合成本地纯函数无持久状态或恢复操作"
+      },
+      {
+        "id": "timing",
+        "applicable": false,
+        "reason": "合成本地纯函数无异步和共享状态"
+      },
+      {
+        "id": "isolation",
+        "applicable": false,
+        "reason": "合成本地纯函数不接收账号或业务实体标识"
+      },
+      {
+        "id": "downstream",
+        "applicable": false,
+        "reason": "合成本地纯函数不调用其他组件"
+      },
+      {
+        "id": "capacity",
+        "applicable": true,
+        "reason": "101触发单批条数限制"
+      }
+    ]
+  },
+  "system_context": {
+    "mode": "isolated",
+    "reference": "design-v2-source.md",
+    "reason": "仅本地合成纯函数教学示例，无业务仓库或外部服务，不作为业务验收证据"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "browser-turbo",
+  "version": "1.0.0",
+  "description": "High-performance browser automation & batch execution skill",
+  "type": "module",
+  "main": "src/utils.js",
+  "dependencies": {
+    "puppeteer-core": "^24.4.0"
+  }
+}

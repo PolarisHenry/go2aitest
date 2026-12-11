@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>优惠券批量核销上限测试用例</title>
+  </head>
+  <body>
+    <outline text="一、优惠券批量核销">
+        <outline text="优惠券列表">
+            <outline text="批量上限校验">
+                <outline text="🟥P1 | TC-01 边界正向：批量核销恰好 100 张未核销优惠券 → 整批接受且计数 100">
+                    <outline text="前置">
+                        <outline text="测试租户 T1 下存在 100 张未核销优惠券（C001-C100）"/>
+                    </outline>
+                    <outline text="步骤">
+                        <outline text="进入优惠券管理 → 列表页 → 勾选 C001-C100 共 100 张"/>
+                        <outline text="点击【批量核销】并在确认弹窗点击【确定】"/>
+                    </outline>
+                    <outline text="预期">
+                        <outline text="接口返回 status=accepted 且 redeemed_count=100"/>
+                        <outline text="刷新优惠券列表后 C001-C100 状态均变为已核销"/>
+                    </outline>
+                </outline>
+                <outline text="🟥P1 | TC-02 超限拒绝：批量核销 101 张优惠券 → 整批拒绝且零部分写入">
+                    <outline text="前置">
+                        <outline text="测试租户 T1 下存在 101 张未核销优惠券（C001-C101）"/>
+                    </outline>
+                    <outline text="步骤">
+                        <outline text="进入优惠券管理 → 列表页 → 勾选 C001-C101 共 101 张"/>
+                        <outline text="点击【批量核销】并在确认弹窗点击【确定】"/>
+                    </outline>
+                    <outline text="预期">
+                        <outline text="页面弹出错误提示：单次最多支持核销 100 张优惠券"/>
+                        <outline text="数据库查询 C001-C101 中状态为已核销的数量=0（无部分截断写入）"/>
+                    </outline>
+                </outline>
+            </outline>
+        </outline>
+    </outline>
+  </body>
+</opml>

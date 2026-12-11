@@ -1,0 +1,8765 @@
+{
+  "cases": [
+    {
+      "id": "TC-EMPTY-NO-BATCH",
+      "batches": [],
+      "expected": {
+        "rows": [],
+        "results": []
+      }
+    },
+    {
+      "id": "TC-EMPTY-MULTI",
+      "batches": [
+        [],
+        [],
+        []
+      ],
+      "expected": {
+        "rows": [],
+        "results": [
+          "accepted",
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-FIRST-ZERO",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 0
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-FIRST-POSITIVE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 17
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 17
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-SNAPSHOT-NOT-DELTA",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 11
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 11
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-NEWER-DECREASE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 17
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 3
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 3
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-NEWER-CLEAR",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 17
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-CLEAR-THEN-RESTOCK",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 17
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 6
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 6
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-VERSION-GAP",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 100,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 100,
+            "quantity": 4
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-IDENTICAL-REPLAY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-SAME-VERSION-CONFLICT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 99
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-SAME-VERSION-ZERO-CONFLICT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-STALE-CONFLICT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 8,
+            "quantity": 99
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 7
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-STALE-ZERO",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 7
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-STALE-HIGH-QUANTITY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 0
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 8,
+            "quantity": 9999
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 0
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-ONE-BATCH-FIRST-WINS-TIE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 12
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 92
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 12
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-ONE-BATCH-REVERSED-TIE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 92
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 12
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 92
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-ONE-BATCH-ASCENDING",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 7
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 0
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-ONE-BATCH-DESCENDING",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 99
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 100
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 8
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-ONE-BATCH-INTERLEAVED",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 99
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 4,
+            "quantity": 2
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 4,
+            "quantity": 77
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 100
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 4,
+            "quantity": 2
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-CROSS-BATCH-INTERLEAVED",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 8
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 99
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 4,
+            "quantity": 2
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 4,
+            "quantity": 77
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 100
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 4,
+            "quantity": 2
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted",
+          "accepted",
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-EMPTY-PRESERVES-STATE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [],
+        [],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          }
+        ],
+        []
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted",
+          "accepted",
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-TENANT-ISOLATION",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 10
+          },
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 1,
+            "quantity": 20
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 2,
+            "quantity": 3
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 10
+          },
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 2,
+            "quantity": 3
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-SKU-ISOLATION",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "X",
+            "version": 9,
+            "quantity": 10
+          },
+          {
+            "tenant": "A",
+            "sku": "Y",
+            "version": 1,
+            "quantity": 20
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "Y",
+            "version": 2,
+            "quantity": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "X",
+            "version": 9,
+            "quantity": 10
+          },
+          {
+            "tenant": "A",
+            "sku": "Y",
+            "version": 2,
+            "quantity": 0
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-VERSIONS-NOT-GLOBAL",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "X",
+            "version": 100,
+            "quantity": 9
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "Y",
+            "version": 1,
+            "quantity": 8
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "X",
+            "version": 1,
+            "quantity": 7
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "X",
+            "version": 100,
+            "quantity": 9
+          },
+          {
+            "tenant": "A",
+            "sku": "Y",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "B",
+            "sku": "X",
+            "version": 1,
+            "quantity": 7
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-SORT-TENANT-THEN-SKU",
+      "batches": [
+        [
+          {
+            "tenant": "B",
+            "sku": "A",
+            "version": 4,
+            "quantity": 11
+          },
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 3,
+            "quantity": 22
+          },
+          {
+            "tenant": "B",
+            "sku": "0",
+            "version": 2,
+            "quantity": 33
+          },
+          {
+            "tenant": "A",
+            "sku": "B",
+            "version": 1,
+            "quantity": 44
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "B",
+            "version": 1,
+            "quantity": 44
+          },
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 3,
+            "quantity": 22
+          },
+          {
+            "tenant": "B",
+            "sku": "0",
+            "version": 2,
+            "quantity": 33
+          },
+          {
+            "tenant": "B",
+            "sku": "A",
+            "version": 4,
+            "quantity": 11
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-SORT-EXACT-STRINGS",
+      "batches": [
+        [
+          {
+            "tenant": "a",
+            "sku": "x",
+            "version": 1,
+            "quantity": 6
+          },
+          {
+            "tenant": "A",
+            "sku": "2",
+            "version": 1,
+            "quantity": 5
+          },
+          {
+            "tenant": "A",
+            "sku": "10",
+            "version": 1,
+            "quantity": 4
+          },
+          {
+            "tenant": "A",
+            "sku": "1",
+            "version": 1,
+            "quantity": 3
+          },
+          {
+            "tenant": " B",
+            "sku": "x",
+            "version": 1,
+            "quantity": 2
+          },
+          {
+            "tenant": "A",
+            "sku": " X",
+            "version": 1,
+            "quantity": 1
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": " B",
+            "sku": "x",
+            "version": 1,
+            "quantity": 2
+          },
+          {
+            "tenant": "A",
+            "sku": " X",
+            "version": 1,
+            "quantity": 1
+          },
+          {
+            "tenant": "A",
+            "sku": "1",
+            "version": 1,
+            "quantity": 3
+          },
+          {
+            "tenant": "A",
+            "sku": "10",
+            "version": 1,
+            "quantity": 4
+          },
+          {
+            "tenant": "A",
+            "sku": "2",
+            "version": 1,
+            "quantity": 5
+          },
+          {
+            "tenant": "a",
+            "sku": "x",
+            "version": 1,
+            "quantity": 6
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-IDENTITY-NO-CONCAT-COLLISION",
+      "batches": [
+        [
+          {
+            "tenant": "AB",
+            "sku": "C",
+            "version": 3,
+            "quantity": 31
+          },
+          {
+            "tenant": "A",
+            "sku": "BC",
+            "version": 4,
+            "quantity": 42
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "BC",
+            "version": 4,
+            "quantity": 42
+          },
+          {
+            "tenant": "AB",
+            "sku": "C",
+            "version": 3,
+            "quantity": 31
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-IDENTITY-COLON-COLLISION",
+      "batches": [
+        [
+          {
+            "tenant": "A:B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          },
+          {
+            "tenant": "A",
+            "sku": "B:C",
+            "version": 2,
+            "quantity": 21
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "B:C",
+            "version": 2,
+            "quantity": 21
+          },
+          {
+            "tenant": "A:B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-IDENTITY-PIPE-COLLISION",
+      "batches": [
+        [
+          {
+            "tenant": "A|B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          },
+          {
+            "tenant": "A",
+            "sku": "B|C",
+            "version": 2,
+            "quantity": 21
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "B|C",
+            "version": 2,
+            "quantity": 21
+          },
+          {
+            "tenant": "A|B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-IDENTITY-UNDERSCORE-COLLISION",
+      "batches": [
+        [
+          {
+            "tenant": "A_B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          },
+          {
+            "tenant": "A",
+            "sku": "B_C",
+            "version": 2,
+            "quantity": 21
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "B_C",
+            "version": 2,
+            "quantity": 21
+          },
+          {
+            "tenant": "A_B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-IDENTITY-SLASH-COLLISION",
+      "batches": [
+        [
+          {
+            "tenant": "A/B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          },
+          {
+            "tenant": "A",
+            "sku": "B/C",
+            "version": 2,
+            "quantity": 21
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "B/C",
+            "version": 2,
+            "quantity": 21
+          },
+          {
+            "tenant": "A/B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-IDENTITY-DASH-COLLISION",
+      "batches": [
+        [
+          {
+            "tenant": "A-B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          },
+          {
+            "tenant": "A",
+            "sku": "B-C",
+            "version": 2,
+            "quantity": 21
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "B-C",
+            "version": 2,
+            "quantity": 21
+          },
+          {
+            "tenant": "A-B",
+            "sku": "C",
+            "version": 1,
+            "quantity": 12
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-IDENTITY-CASE-SENSITIVE",
+      "batches": [
+        [
+          {
+            "tenant": "a",
+            "sku": "S",
+            "version": 1,
+            "quantity": 11
+          },
+          {
+            "tenant": "A",
+            "sku": "s",
+            "version": 1,
+            "quantity": 22
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 33
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 33
+          },
+          {
+            "tenant": "A",
+            "sku": "s",
+            "version": 1,
+            "quantity": 22
+          },
+          {
+            "tenant": "a",
+            "sku": "S",
+            "version": 1,
+            "quantity": 11
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-NONEMPTY-WHITESPACE-LEGAL",
+      "batches": [
+        [
+          {
+            "tenant": " ",
+            "sku": " ",
+            "version": 1,
+            "quantity": 0
+          },
+          {
+            "tenant": " A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 1
+          },
+          {
+            "tenant": "A",
+            "sku": "S ",
+            "version": 1,
+            "quantity": 2
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 3
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": " ",
+            "sku": " ",
+            "version": 1,
+            "quantity": 0
+          },
+          {
+            "tenant": " A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 1
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 3
+          },
+          {
+            "tenant": "A",
+            "sku": "S ",
+            "version": 1,
+            "quantity": 2
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-UNICODE-IDENTITIES",
+      "batches": [
+        [
+          {
+            "tenant": "乙",
+            "sku": "SKU",
+            "version": 1,
+            "quantity": 4
+          },
+          {
+            "tenant": "A",
+            "sku": "商品",
+            "version": 2,
+            "quantity": 3
+          },
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "中",
+            "sku": "SKU",
+            "version": 4,
+            "quantity": 1
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "A",
+            "sku": "商品",
+            "version": 2,
+            "quantity": 3
+          },
+          {
+            "tenant": "中",
+            "sku": "SKU",
+            "version": 4,
+            "quantity": 1
+          },
+          {
+            "tenant": "乙",
+            "sku": "SKU",
+            "version": 1,
+            "quantity": 4
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-LARGE-INTEGERS",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9007199254740992,
+            "quantity": 9007199254740993
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9007199254740993,
+            "quantity": 9007199254740995
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9007199254740993,
+            "quantity": 9007199254740995
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-LARGE-QUANTITY-SMALL-VERSION",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 9223372036854775808
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 9223372036854775808
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-EMPTY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "",
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-NULL",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": null,
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-TRUE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": true,
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-FALSE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": false,
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-ZERO",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": 0,
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-INT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": 7,
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-FLOAT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": 1.5,
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-ARRAY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": [],
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-TENANT-OBJECT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": {},
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-EMPTY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-NULL",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": null,
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-TRUE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": true,
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-FALSE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": false,
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-ZERO",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": 0,
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-INT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": 7,
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-FLOAT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": 1.5,
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-ARRAY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": [],
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-SKU-OBJECT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": {},
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-ZERO",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 0,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-NEGATIVE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": -1,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-TRUE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": true,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-FALSE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": false,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-INTEGER-FLOAT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1.0,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-FRACTION",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1.5,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-STRING",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": "1",
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-NULL",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": null,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-ARRAY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": [],
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-VERSION-OBJECT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": {},
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-NEGATIVE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": -1
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-TRUE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": true
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-FALSE",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": false
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-ZERO-FLOAT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0.0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-INTEGER-FLOAT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 1.0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-FRACTION",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 1.5
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-STRING",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": "0"
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-NULL",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": null
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-ARRAY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": []
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-QUANTITY-OBJECT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 3,
+            "quantity": 2
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": {}
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-MISSING-TENANT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-MISSING-SKU",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "version": 2,
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-MISSING-VERSION",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "quantity": 4
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-MISSING-QUANTITY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-STALE-MUST-REJECT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 5,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "NEW",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": -1
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 5,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-EQUAL-MUST-REJECT",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 5,
+            "quantity": 13
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "NEW",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 5,
+            "quantity": true
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 5,
+            "quantity": 13
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-FIRST-ATOMIC",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 0,
+            "quantity": 8
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 7
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [],
+        "results": [
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-MIDDLE-ATOMIC",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "C",
+            "sku": "BAD",
+            "version": 1,
+            "quantity": -1
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 7
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [],
+        "results": [
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-LAST-ATOMIC",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 7
+          },
+          {
+            "tenant": "C",
+            "sku": "BAD",
+            "version": 1,
+            "quantity": -1
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [],
+        "results": [
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-INVALID-ONLY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": -1
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [],
+        "results": [
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-REJECT-THEN-RECOVER",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": -1
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 0
+          }
+        ],
+        "results": [
+          "rejected",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-ROLLBACK-UPDATE-AND-INSERT-RETRY",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          },
+          {
+            "tenant": "C",
+            "sku": "KEEP",
+            "version": 3,
+            "quantity": 21
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 8
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 9
+          },
+          {
+            "tenant": "X",
+            "sku": "BAD",
+            "version": 1,
+            "quantity": -1
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 6
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 4
+          },
+          {
+            "tenant": "B",
+            "sku": "N",
+            "version": 1,
+            "quantity": 6
+          },
+          {
+            "tenant": "C",
+            "sku": "KEEP",
+            "version": 3,
+            "quantity": 21
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-REJECT-DOES-NOT-CONSUME-VERSION",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 11
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 100,
+            "quantity": 99
+          },
+          {
+            "tenant": "X",
+            "sku": "BAD",
+            "version": 1,
+            "quantity": -1
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 22
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 22
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-REJECT-NO-CLEAR-EXISTING",
+      "batches": [
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          },
+          {
+            "tenant": "B",
+            "sku": "T",
+            "version": 2,
+            "quantity": 27
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          },
+          {
+            "tenant": "B",
+            "sku": "T",
+            "version": 3,
+            "quantity": 0
+          },
+          {
+            "tenant": "C",
+            "sku": "BAD",
+            "version": 1,
+            "quantity": -1
+          }
+        ],
+        [],
+        [
+          {
+            "tenant": "B",
+            "sku": "T",
+            "version": 1,
+            "quantity": 999
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 13
+          },
+          {
+            "tenant": "B",
+            "sku": "T",
+            "version": 2,
+            "quantity": 27
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected",
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-MIXED-BATCH-STATUSES",
+      "batches": [
+        [],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": -1
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 9
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 1,
+            "quantity": 8
+          }
+        ],
+        [],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 1,
+            "quantity": 4
+          },
+          {
+            "tenant": "C",
+            "sku": "BAD",
+            "version": 1,
+            "quantity": -1
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 1,
+            "quantity": 5
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          },
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 1,
+            "quantity": 5
+          }
+        ],
+        "results": [
+          "accepted",
+          "rejected",
+          "accepted",
+          "accepted",
+          "accepted",
+          "accepted",
+          "rejected",
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-BULK-257-NO-TRUNCATION",
+      "batches": [
+        [
+          {
+            "tenant": "T",
+            "sku": "S256",
+            "version": 1,
+            "quantity": 256
+          },
+          {
+            "tenant": "T",
+            "sku": "S255",
+            "version": 1,
+            "quantity": 255
+          },
+          {
+            "tenant": "T",
+            "sku": "S254",
+            "version": 1,
+            "quantity": 254
+          },
+          {
+            "tenant": "T",
+            "sku": "S253",
+            "version": 1,
+            "quantity": 253
+          },
+          {
+            "tenant": "T",
+            "sku": "S252",
+            "version": 1,
+            "quantity": 252
+          },
+          {
+            "tenant": "T",
+            "sku": "S251",
+            "version": 1,
+            "quantity": 251
+          },
+          {
+            "tenant": "T",
+            "sku": "S250",
+            "version": 1,
+            "quantity": 250
+          },
+          {
+            "tenant": "T",
+            "sku": "S249",
+            "version": 1,
+            "quantity": 249
+          },
+          {
+            "tenant": "T",
+            "sku": "S248",
+            "version": 1,
+            "quantity": 248
+          },
+          {
+            "tenant": "T",
+            "sku": "S247",
+            "version": 1,
+            "quantity": 247
+          },
+          {
+            "tenant": "T",
+            "sku": "S246",
+            "version": 1,
+            "quantity": 246
+          },
+          {
+            "tenant": "T",
+            "sku": "S245",
+            "version": 1,
+            "quantity": 245
+          },
+          {
+            "tenant": "T",
+            "sku": "S244",
+            "version": 1,
+            "quantity": 244
+          },
+          {
+            "tenant": "T",
+            "sku": "S243",
+            "version": 1,
+            "quantity": 243
+          },
+          {
+            "tenant": "T",
+            "sku": "S242",
+            "version": 1,
+            "quantity": 242
+          },
+          {
+            "tenant": "T",
+            "sku": "S241",
+            "version": 1,
+            "quantity": 241
+          },
+          {
+            "tenant": "T",
+            "sku": "S240",
+            "version": 1,
+            "quantity": 240
+          },
+          {
+            "tenant": "T",
+            "sku": "S239",
+            "version": 1,
+            "quantity": 239
+          },
+          {
+            "tenant": "T",
+            "sku": "S238",
+            "version": 1,
+            "quantity": 238
+          },
+          {
+            "tenant": "T",
+            "sku": "S237",
+            "version": 1,
+            "quantity": 237
+          },
+          {
+            "tenant": "T",
+            "sku": "S236",
+            "version": 1,
+            "quantity": 236
+          },
+          {
+            "tenant": "T",
+            "sku": "S235",
+            "version": 1,
+            "quantity": 235
+          },
+          {
+            "tenant": "T",
+            "sku": "S234",
+            "version": 1,
+            "quantity": 234
+          },
+          {
+            "tenant": "T",
+            "sku": "S233",
+            "version": 1,
+            "quantity": 233
+          },
+          {
+            "tenant": "T",
+            "sku": "S232",
+            "version": 1,
+            "quantity": 232
+          },
+          {
+            "tenant": "T",
+            "sku": "S231",
+            "version": 1,
+            "quantity": 231
+          },
+          {
+            "tenant": "T",
+            "sku": "S230",
+            "version": 1,
+            "quantity": 230
+          },
+          {
+            "tenant": "T",
+            "sku": "S229",
+            "version": 1,
+            "quantity": 229
+          },
+          {
+            "tenant": "T",
+            "sku": "S228",
+            "version": 1,
+            "quantity": 228
+          },
+          {
+            "tenant": "T",
+            "sku": "S227",
+            "version": 1,
+            "quantity": 227
+          },
+          {
+            "tenant": "T",
+            "sku": "S226",
+            "version": 1,
+            "quantity": 226
+          },
+          {
+            "tenant": "T",
+            "sku": "S225",
+            "version": 1,
+            "quantity": 225
+          },
+          {
+            "tenant": "T",
+            "sku": "S224",
+            "version": 1,
+            "quantity": 224
+          },
+          {
+            "tenant": "T",
+            "sku": "S223",
+            "version": 1,
+            "quantity": 223
+          },
+          {
+            "tenant": "T",
+            "sku": "S222",
+            "version": 1,
+            "quantity": 222
+          },
+          {
+            "tenant": "T",
+            "sku": "S221",
+            "version": 1,
+            "quantity": 221
+          },
+          {
+            "tenant": "T",
+            "sku": "S220",
+            "version": 1,
+            "quantity": 220
+          },
+          {
+            "tenant": "T",
+            "sku": "S219",
+            "version": 1,
+            "quantity": 219
+          },
+          {
+            "tenant": "T",
+            "sku": "S218",
+            "version": 1,
+            "quantity": 218
+          },
+          {
+            "tenant": "T",
+            "sku": "S217",
+            "version": 1,
+            "quantity": 217
+          },
+          {
+            "tenant": "T",
+            "sku": "S216",
+            "version": 1,
+            "quantity": 216
+          },
+          {
+            "tenant": "T",
+            "sku": "S215",
+            "version": 1,
+            "quantity": 215
+          },
+          {
+            "tenant": "T",
+            "sku": "S214",
+            "version": 1,
+            "quantity": 214
+          },
+          {
+            "tenant": "T",
+            "sku": "S213",
+            "version": 1,
+            "quantity": 213
+          },
+          {
+            "tenant": "T",
+            "sku": "S212",
+            "version": 1,
+            "quantity": 212
+          },
+          {
+            "tenant": "T",
+            "sku": "S211",
+            "version": 1,
+            "quantity": 211
+          },
+          {
+            "tenant": "T",
+            "sku": "S210",
+            "version": 1,
+            "quantity": 210
+          },
+          {
+            "tenant": "T",
+            "sku": "S209",
+            "version": 1,
+            "quantity": 209
+          },
+          {
+            "tenant": "T",
+            "sku": "S208",
+            "version": 1,
+            "quantity": 208
+          },
+          {
+            "tenant": "T",
+            "sku": "S207",
+            "version": 1,
+            "quantity": 207
+          },
+          {
+            "tenant": "T",
+            "sku": "S206",
+            "version": 1,
+            "quantity": 206
+          },
+          {
+            "tenant": "T",
+            "sku": "S205",
+            "version": 1,
+            "quantity": 205
+          },
+          {
+            "tenant": "T",
+            "sku": "S204",
+            "version": 1,
+            "quantity": 204
+          },
+          {
+            "tenant": "T",
+            "sku": "S203",
+            "version": 1,
+            "quantity": 203
+          },
+          {
+            "tenant": "T",
+            "sku": "S202",
+            "version": 1,
+            "quantity": 202
+          },
+          {
+            "tenant": "T",
+            "sku": "S201",
+            "version": 1,
+            "quantity": 201
+          },
+          {
+            "tenant": "T",
+            "sku": "S200",
+            "version": 1,
+            "quantity": 200
+          },
+          {
+            "tenant": "T",
+            "sku": "S199",
+            "version": 1,
+            "quantity": 199
+          },
+          {
+            "tenant": "T",
+            "sku": "S198",
+            "version": 1,
+            "quantity": 198
+          },
+          {
+            "tenant": "T",
+            "sku": "S197",
+            "version": 1,
+            "quantity": 197
+          },
+          {
+            "tenant": "T",
+            "sku": "S196",
+            "version": 1,
+            "quantity": 196
+          },
+          {
+            "tenant": "T",
+            "sku": "S195",
+            "version": 1,
+            "quantity": 195
+          },
+          {
+            "tenant": "T",
+            "sku": "S194",
+            "version": 1,
+            "quantity": 194
+          },
+          {
+            "tenant": "T",
+            "sku": "S193",
+            "version": 1,
+            "quantity": 193
+          },
+          {
+            "tenant": "T",
+            "sku": "S192",
+            "version": 1,
+            "quantity": 192
+          },
+          {
+            "tenant": "T",
+            "sku": "S191",
+            "version": 1,
+            "quantity": 191
+          },
+          {
+            "tenant": "T",
+            "sku": "S190",
+            "version": 1,
+            "quantity": 190
+          },
+          {
+            "tenant": "T",
+            "sku": "S189",
+            "version": 1,
+            "quantity": 189
+          },
+          {
+            "tenant": "T",
+            "sku": "S188",
+            "version": 1,
+            "quantity": 188
+          },
+          {
+            "tenant": "T",
+            "sku": "S187",
+            "version": 1,
+            "quantity": 187
+          },
+          {
+            "tenant": "T",
+            "sku": "S186",
+            "version": 1,
+            "quantity": 186
+          },
+          {
+            "tenant": "T",
+            "sku": "S185",
+            "version": 1,
+            "quantity": 185
+          },
+          {
+            "tenant": "T",
+            "sku": "S184",
+            "version": 1,
+            "quantity": 184
+          },
+          {
+            "tenant": "T",
+            "sku": "S183",
+            "version": 1,
+            "quantity": 183
+          },
+          {
+            "tenant": "T",
+            "sku": "S182",
+            "version": 1,
+            "quantity": 182
+          },
+          {
+            "tenant": "T",
+            "sku": "S181",
+            "version": 1,
+            "quantity": 181
+          },
+          {
+            "tenant": "T",
+            "sku": "S180",
+            "version": 1,
+            "quantity": 180
+          },
+          {
+            "tenant": "T",
+            "sku": "S179",
+            "version": 1,
+            "quantity": 179
+          },
+          {
+            "tenant": "T",
+            "sku": "S178",
+            "version": 1,
+            "quantity": 178
+          },
+          {
+            "tenant": "T",
+            "sku": "S177",
+            "version": 1,
+            "quantity": 177
+          },
+          {
+            "tenant": "T",
+            "sku": "S176",
+            "version": 1,
+            "quantity": 176
+          },
+          {
+            "tenant": "T",
+            "sku": "S175",
+            "version": 1,
+            "quantity": 175
+          },
+          {
+            "tenant": "T",
+            "sku": "S174",
+            "version": 1,
+            "quantity": 174
+          },
+          {
+            "tenant": "T",
+            "sku": "S173",
+            "version": 1,
+            "quantity": 173
+          },
+          {
+            "tenant": "T",
+            "sku": "S172",
+            "version": 1,
+            "quantity": 172
+          },
+          {
+            "tenant": "T",
+            "sku": "S171",
+            "version": 1,
+            "quantity": 171
+          },
+          {
+            "tenant": "T",
+            "sku": "S170",
+            "version": 1,
+            "quantity": 170
+          },
+          {
+            "tenant": "T",
+            "sku": "S169",
+            "version": 1,
+            "quantity": 169
+          },
+          {
+            "tenant": "T",
+            "sku": "S168",
+            "version": 1,
+            "quantity": 168
+          },
+          {
+            "tenant": "T",
+            "sku": "S167",
+            "version": 1,
+            "quantity": 167
+          },
+          {
+            "tenant": "T",
+            "sku": "S166",
+            "version": 1,
+            "quantity": 166
+          },
+          {
+            "tenant": "T",
+            "sku": "S165",
+            "version": 1,
+            "quantity": 165
+          },
+          {
+            "tenant": "T",
+            "sku": "S164",
+            "version": 1,
+            "quantity": 164
+          },
+          {
+            "tenant": "T",
+            "sku": "S163",
+            "version": 1,
+            "quantity": 163
+          },
+          {
+            "tenant": "T",
+            "sku": "S162",
+            "version": 1,
+            "quantity": 162
+          },
+          {
+            "tenant": "T",
+            "sku": "S161",
+            "version": 1,
+            "quantity": 161
+          },
+          {
+            "tenant": "T",
+            "sku": "S160",
+            "version": 1,
+            "quantity": 160
+          },
+          {
+            "tenant": "T",
+            "sku": "S159",
+            "version": 1,
+            "quantity": 159
+          },
+          {
+            "tenant": "T",
+            "sku": "S158",
+            "version": 1,
+            "quantity": 158
+          },
+          {
+            "tenant": "T",
+            "sku": "S157",
+            "version": 1,
+            "quantity": 157
+          },
+          {
+            "tenant": "T",
+            "sku": "S156",
+            "version": 1,
+            "quantity": 156
+          },
+          {
+            "tenant": "T",
+            "sku": "S155",
+            "version": 1,
+            "quantity": 155
+          },
+          {
+            "tenant": "T",
+            "sku": "S154",
+            "version": 1,
+            "quantity": 154
+          },
+          {
+            "tenant": "T",
+            "sku": "S153",
+            "version": 1,
+            "quantity": 153
+          },
+          {
+            "tenant": "T",
+            "sku": "S152",
+            "version": 1,
+            "quantity": 152
+          },
+          {
+            "tenant": "T",
+            "sku": "S151",
+            "version": 1,
+            "quantity": 151
+          },
+          {
+            "tenant": "T",
+            "sku": "S150",
+            "version": 1,
+            "quantity": 150
+          },
+          {
+            "tenant": "T",
+            "sku": "S149",
+            "version": 1,
+            "quantity": 149
+          },
+          {
+            "tenant": "T",
+            "sku": "S148",
+            "version": 1,
+            "quantity": 148
+          },
+          {
+            "tenant": "T",
+            "sku": "S147",
+            "version": 1,
+            "quantity": 147
+          },
+          {
+            "tenant": "T",
+            "sku": "S146",
+            "version": 1,
+            "quantity": 146
+          },
+          {
+            "tenant": "T",
+            "sku": "S145",
+            "version": 1,
+            "quantity": 145
+          },
+          {
+            "tenant": "T",
+            "sku": "S144",
+            "version": 1,
+            "quantity": 144
+          },
+          {
+            "tenant": "T",
+            "sku": "S143",
+            "version": 1,
+            "quantity": 143
+          },
+          {
+            "tenant": "T",
+            "sku": "S142",
+            "version": 1,
+            "quantity": 142
+          },
+          {
+            "tenant": "T",
+            "sku": "S141",
+            "version": 1,
+            "quantity": 141
+          },
+          {
+            "tenant": "T",
+            "sku": "S140",
+            "version": 1,
+            "quantity": 140
+          },
+          {
+            "tenant": "T",
+            "sku": "S139",
+            "version": 1,
+            "quantity": 139
+          },
+          {
+            "tenant": "T",
+            "sku": "S138",
+            "version": 1,
+            "quantity": 138
+          },
+          {
+            "tenant": "T",
+            "sku": "S137",
+            "version": 1,
+            "quantity": 137
+          },
+          {
+            "tenant": "T",
+            "sku": "S136",
+            "version": 1,
+            "quantity": 136
+          },
+          {
+            "tenant": "T",
+            "sku": "S135",
+            "version": 1,
+            "quantity": 135
+          },
+          {
+            "tenant": "T",
+            "sku": "S134",
+            "version": 1,
+            "quantity": 134
+          },
+          {
+            "tenant": "T",
+            "sku": "S133",
+            "version": 1,
+            "quantity": 133
+          },
+          {
+            "tenant": "T",
+            "sku": "S132",
+            "version": 1,
+            "quantity": 132
+          },
+          {
+            "tenant": "T",
+            "sku": "S131",
+            "version": 1,
+            "quantity": 131
+          },
+          {
+            "tenant": "T",
+            "sku": "S130",
+            "version": 1,
+            "quantity": 130
+          },
+          {
+            "tenant": "T",
+            "sku": "S129",
+            "version": 1,
+            "quantity": 129
+          },
+          {
+            "tenant": "T",
+            "sku": "S128",
+            "version": 1,
+            "quantity": 128
+          },
+          {
+            "tenant": "T",
+            "sku": "S127",
+            "version": 1,
+            "quantity": 127
+          },
+          {
+            "tenant": "T",
+            "sku": "S126",
+            "version": 1,
+            "quantity": 126
+          },
+          {
+            "tenant": "T",
+            "sku": "S125",
+            "version": 1,
+            "quantity": 125
+          },
+          {
+            "tenant": "T",
+            "sku": "S124",
+            "version": 1,
+            "quantity": 124
+          },
+          {
+            "tenant": "T",
+            "sku": "S123",
+            "version": 1,
+            "quantity": 123
+          },
+          {
+            "tenant": "T",
+            "sku": "S122",
+            "version": 1,
+            "quantity": 122
+          },
+          {
+            "tenant": "T",
+            "sku": "S121",
+            "version": 1,
+            "quantity": 121
+          },
+          {
+            "tenant": "T",
+            "sku": "S120",
+            "version": 1,
+            "quantity": 120
+          },
+          {
+            "tenant": "T",
+            "sku": "S119",
+            "version": 1,
+            "quantity": 119
+          },
+          {
+            "tenant": "T",
+            "sku": "S118",
+            "version": 1,
+            "quantity": 118
+          },
+          {
+            "tenant": "T",
+            "sku": "S117",
+            "version": 1,
+            "quantity": 117
+          },
+          {
+            "tenant": "T",
+            "sku": "S116",
+            "version": 1,
+            "quantity": 116
+          },
+          {
+            "tenant": "T",
+            "sku": "S115",
+            "version": 1,
+            "quantity": 115
+          },
+          {
+            "tenant": "T",
+            "sku": "S114",
+            "version": 1,
+            "quantity": 114
+          },
+          {
+            "tenant": "T",
+            "sku": "S113",
+            "version": 1,
+            "quantity": 113
+          },
+          {
+            "tenant": "T",
+            "sku": "S112",
+            "version": 1,
+            "quantity": 112
+          },
+          {
+            "tenant": "T",
+            "sku": "S111",
+            "version": 1,
+            "quantity": 111
+          },
+          {
+            "tenant": "T",
+            "sku": "S110",
+            "version": 1,
+            "quantity": 110
+          },
+          {
+            "tenant": "T",
+            "sku": "S109",
+            "version": 1,
+            "quantity": 109
+          },
+          {
+            "tenant": "T",
+            "sku": "S108",
+            "version": 1,
+            "quantity": 108
+          },
+          {
+            "tenant": "T",
+            "sku": "S107",
+            "version": 1,
+            "quantity": 107
+          },
+          {
+            "tenant": "T",
+            "sku": "S106",
+            "version": 1,
+            "quantity": 106
+          },
+          {
+            "tenant": "T",
+            "sku": "S105",
+            "version": 1,
+            "quantity": 105
+          },
+          {
+            "tenant": "T",
+            "sku": "S104",
+            "version": 1,
+            "quantity": 104
+          },
+          {
+            "tenant": "T",
+            "sku": "S103",
+            "version": 1,
+            "quantity": 103
+          },
+          {
+            "tenant": "T",
+            "sku": "S102",
+            "version": 1,
+            "quantity": 102
+          },
+          {
+            "tenant": "T",
+            "sku": "S101",
+            "version": 1,
+            "quantity": 101
+          },
+          {
+            "tenant": "T",
+            "sku": "S100",
+            "version": 1,
+            "quantity": 100
+          },
+          {
+            "tenant": "T",
+            "sku": "S099",
+            "version": 1,
+            "quantity": 99
+          },
+          {
+            "tenant": "T",
+            "sku": "S098",
+            "version": 1,
+            "quantity": 98
+          },
+          {
+            "tenant": "T",
+            "sku": "S097",
+            "version": 1,
+            "quantity": 97
+          },
+          {
+            "tenant": "T",
+            "sku": "S096",
+            "version": 1,
+            "quantity": 96
+          },
+          {
+            "tenant": "T",
+            "sku": "S095",
+            "version": 1,
+            "quantity": 95
+          },
+          {
+            "tenant": "T",
+            "sku": "S094",
+            "version": 1,
+            "quantity": 94
+          },
+          {
+            "tenant": "T",
+            "sku": "S093",
+            "version": 1,
+            "quantity": 93
+          },
+          {
+            "tenant": "T",
+            "sku": "S092",
+            "version": 1,
+            "quantity": 92
+          },
+          {
+            "tenant": "T",
+            "sku": "S091",
+            "version": 1,
+            "quantity": 91
+          },
+          {
+            "tenant": "T",
+            "sku": "S090",
+            "version": 1,
+            "quantity": 90
+          },
+          {
+            "tenant": "T",
+            "sku": "S089",
+            "version": 1,
+            "quantity": 89
+          },
+          {
+            "tenant": "T",
+            "sku": "S088",
+            "version": 1,
+            "quantity": 88
+          },
+          {
+            "tenant": "T",
+            "sku": "S087",
+            "version": 1,
+            "quantity": 87
+          },
+          {
+            "tenant": "T",
+            "sku": "S086",
+            "version": 1,
+            "quantity": 86
+          },
+          {
+            "tenant": "T",
+            "sku": "S085",
+            "version": 1,
+            "quantity": 85
+          },
+          {
+            "tenant": "T",
+            "sku": "S084",
+            "version": 1,
+            "quantity": 84
+          },
+          {
+            "tenant": "T",
+            "sku": "S083",
+            "version": 1,
+            "quantity": 83
+          },
+          {
+            "tenant": "T",
+            "sku": "S082",
+            "version": 1,
+            "quantity": 82
+          },
+          {
+            "tenant": "T",
+            "sku": "S081",
+            "version": 1,
+            "quantity": 81
+          },
+          {
+            "tenant": "T",
+            "sku": "S080",
+            "version": 1,
+            "quantity": 80
+          },
+          {
+            "tenant": "T",
+            "sku": "S079",
+            "version": 1,
+            "quantity": 79
+          },
+          {
+            "tenant": "T",
+            "sku": "S078",
+            "version": 1,
+            "quantity": 78
+          },
+          {
+            "tenant": "T",
+            "sku": "S077",
+            "version": 1,
+            "quantity": 77
+          },
+          {
+            "tenant": "T",
+            "sku": "S076",
+            "version": 1,
+            "quantity": 76
+          },
+          {
+            "tenant": "T",
+            "sku": "S075",
+            "version": 1,
+            "quantity": 75
+          },
+          {
+            "tenant": "T",
+            "sku": "S074",
+            "version": 1,
+            "quantity": 74
+          },
+          {
+            "tenant": "T",
+            "sku": "S073",
+            "version": 1,
+            "quantity": 73
+          },
+          {
+            "tenant": "T",
+            "sku": "S072",
+            "version": 1,
+            "quantity": 72
+          },
+          {
+            "tenant": "T",
+            "sku": "S071",
+            "version": 1,
+            "quantity": 71
+          },
+          {
+            "tenant": "T",
+            "sku": "S070",
+            "version": 1,
+            "quantity": 70
+          },
+          {
+            "tenant": "T",
+            "sku": "S069",
+            "version": 1,
+            "quantity": 69
+          },
+          {
+            "tenant": "T",
+            "sku": "S068",
+            "version": 1,
+            "quantity": 68
+          },
+          {
+            "tenant": "T",
+            "sku": "S067",
+            "version": 1,
+            "quantity": 67
+          },
+          {
+            "tenant": "T",
+            "sku": "S066",
+            "version": 1,
+            "quantity": 66
+          },
+          {
+            "tenant": "T",
+            "sku": "S065",
+            "version": 1,
+            "quantity": 65
+          },
+          {
+            "tenant": "T",
+            "sku": "S064",
+            "version": 1,
+            "quantity": 64
+          },
+          {
+            "tenant": "T",
+            "sku": "S063",
+            "version": 1,
+            "quantity": 63
+          },
+          {
+            "tenant": "T",
+            "sku": "S062",
+            "version": 1,
+            "quantity": 62
+          },
+          {
+            "tenant": "T",
+            "sku": "S061",
+            "version": 1,
+            "quantity": 61
+          },
+          {
+            "tenant": "T",
+            "sku": "S060",
+            "version": 1,
+            "quantity": 60
+          },
+          {
+            "tenant": "T",
+            "sku": "S059",
+            "version": 1,
+            "quantity": 59
+          },
+          {
+            "tenant": "T",
+            "sku": "S058",
+            "version": 1,
+            "quantity": 58
+          },
+          {
+            "tenant": "T",
+            "sku": "S057",
+            "version": 1,
+            "quantity": 57
+          },
+          {
+            "tenant": "T",
+            "sku": "S056",
+            "version": 1,
+            "quantity": 56
+          },
+          {
+            "tenant": "T",
+            "sku": "S055",
+            "version": 1,
+            "quantity": 55
+          },
+          {
+            "tenant": "T",
+            "sku": "S054",
+            "version": 1,
+            "quantity": 54
+          },
+          {
+            "tenant": "T",
+            "sku": "S053",
+            "version": 1,
+            "quantity": 53
+          },
+          {
+            "tenant": "T",
+            "sku": "S052",
+            "version": 1,
+            "quantity": 52
+          },
+          {
+            "tenant": "T",
+            "sku": "S051",
+            "version": 1,
+            "quantity": 51
+          },
+          {
+            "tenant": "T",
+            "sku": "S050",
+            "version": 1,
+            "quantity": 50
+          },
+          {
+            "tenant": "T",
+            "sku": "S049",
+            "version": 1,
+            "quantity": 49
+          },
+          {
+            "tenant": "T",
+            "sku": "S048",
+            "version": 1,
+            "quantity": 48
+          },
+          {
+            "tenant": "T",
+            "sku": "S047",
+            "version": 1,
+            "quantity": 47
+          },
+          {
+            "tenant": "T",
+            "sku": "S046",
+            "version": 1,
+            "quantity": 46
+          },
+          {
+            "tenant": "T",
+            "sku": "S045",
+            "version": 1,
+            "quantity": 45
+          },
+          {
+            "tenant": "T",
+            "sku": "S044",
+            "version": 1,
+            "quantity": 44
+          },
+          {
+            "tenant": "T",
+            "sku": "S043",
+            "version": 1,
+            "quantity": 43
+          },
+          {
+            "tenant": "T",
+            "sku": "S042",
+            "version": 1,
+            "quantity": 42
+          },
+          {
+            "tenant": "T",
+            "sku": "S041",
+            "version": 1,
+            "quantity": 41
+          },
+          {
+            "tenant": "T",
+            "sku": "S040",
+            "version": 1,
+            "quantity": 40
+          },
+          {
+            "tenant": "T",
+            "sku": "S039",
+            "version": 1,
+            "quantity": 39
+          },
+          {
+            "tenant": "T",
+            "sku": "S038",
+            "version": 1,
+            "quantity": 38
+          },
+          {
+            "tenant": "T",
+            "sku": "S037",
+            "version": 1,
+            "quantity": 37
+          },
+          {
+            "tenant": "T",
+            "sku": "S036",
+            "version": 1,
+            "quantity": 36
+          },
+          {
+            "tenant": "T",
+            "sku": "S035",
+            "version": 1,
+            "quantity": 35
+          },
+          {
+            "tenant": "T",
+            "sku": "S034",
+            "version": 1,
+            "quantity": 34
+          },
+          {
+            "tenant": "T",
+            "sku": "S033",
+            "version": 1,
+            "quantity": 33
+          },
+          {
+            "tenant": "T",
+            "sku": "S032",
+            "version": 1,
+            "quantity": 32
+          },
+          {
+            "tenant": "T",
+            "sku": "S031",
+            "version": 1,
+            "quantity": 31
+          },
+          {
+            "tenant": "T",
+            "sku": "S030",
+            "version": 1,
+            "quantity": 30
+          },
+          {
+            "tenant": "T",
+            "sku": "S029",
+            "version": 1,
+            "quantity": 29
+          },
+          {
+            "tenant": "T",
+            "sku": "S028",
+            "version": 1,
+            "quantity": 28
+          },
+          {
+            "tenant": "T",
+            "sku": "S027",
+            "version": 1,
+            "quantity": 27
+          },
+          {
+            "tenant": "T",
+            "sku": "S026",
+            "version": 1,
+            "quantity": 26
+          },
+          {
+            "tenant": "T",
+            "sku": "S025",
+            "version": 1,
+            "quantity": 25
+          },
+          {
+            "tenant": "T",
+            "sku": "S024",
+            "version": 1,
+            "quantity": 24
+          },
+          {
+            "tenant": "T",
+            "sku": "S023",
+            "version": 1,
+            "quantity": 23
+          },
+          {
+            "tenant": "T",
+            "sku": "S022",
+            "version": 1,
+            "quantity": 22
+          },
+          {
+            "tenant": "T",
+            "sku": "S021",
+            "version": 1,
+            "quantity": 21
+          },
+          {
+            "tenant": "T",
+            "sku": "S020",
+            "version": 1,
+            "quantity": 20
+          },
+          {
+            "tenant": "T",
+            "sku": "S019",
+            "version": 1,
+            "quantity": 19
+          },
+          {
+            "tenant": "T",
+            "sku": "S018",
+            "version": 1,
+            "quantity": 18
+          },
+          {
+            "tenant": "T",
+            "sku": "S017",
+            "version": 1,
+            "quantity": 17
+          },
+          {
+            "tenant": "T",
+            "sku": "S016",
+            "version": 1,
+            "quantity": 16
+          },
+          {
+            "tenant": "T",
+            "sku": "S015",
+            "version": 1,
+            "quantity": 15
+          },
+          {
+            "tenant": "T",
+            "sku": "S014",
+            "version": 1,
+            "quantity": 14
+          },
+          {
+            "tenant": "T",
+            "sku": "S013",
+            "version": 1,
+            "quantity": 13
+          },
+          {
+            "tenant": "T",
+            "sku": "S012",
+            "version": 1,
+            "quantity": 12
+          },
+          {
+            "tenant": "T",
+            "sku": "S011",
+            "version": 1,
+            "quantity": 11
+          },
+          {
+            "tenant": "T",
+            "sku": "S010",
+            "version": 1,
+            "quantity": 10
+          },
+          {
+            "tenant": "T",
+            "sku": "S009",
+            "version": 1,
+            "quantity": 9
+          },
+          {
+            "tenant": "T",
+            "sku": "S008",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "T",
+            "sku": "S007",
+            "version": 1,
+            "quantity": 7
+          },
+          {
+            "tenant": "T",
+            "sku": "S006",
+            "version": 1,
+            "quantity": 6
+          },
+          {
+            "tenant": "T",
+            "sku": "S005",
+            "version": 1,
+            "quantity": 5
+          },
+          {
+            "tenant": "T",
+            "sku": "S004",
+            "version": 1,
+            "quantity": 4
+          },
+          {
+            "tenant": "T",
+            "sku": "S003",
+            "version": 1,
+            "quantity": 3
+          },
+          {
+            "tenant": "T",
+            "sku": "S002",
+            "version": 1,
+            "quantity": 2
+          },
+          {
+            "tenant": "T",
+            "sku": "S001",
+            "version": 1,
+            "quantity": 1
+          },
+          {
+            "tenant": "T",
+            "sku": "S000",
+            "version": 1,
+            "quantity": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "T",
+            "sku": "S000",
+            "version": 1,
+            "quantity": 0
+          },
+          {
+            "tenant": "T",
+            "sku": "S001",
+            "version": 1,
+            "quantity": 1
+          },
+          {
+            "tenant": "T",
+            "sku": "S002",
+            "version": 1,
+            "quantity": 2
+          },
+          {
+            "tenant": "T",
+            "sku": "S003",
+            "version": 1,
+            "quantity": 3
+          },
+          {
+            "tenant": "T",
+            "sku": "S004",
+            "version": 1,
+            "quantity": 4
+          },
+          {
+            "tenant": "T",
+            "sku": "S005",
+            "version": 1,
+            "quantity": 5
+          },
+          {
+            "tenant": "T",
+            "sku": "S006",
+            "version": 1,
+            "quantity": 6
+          },
+          {
+            "tenant": "T",
+            "sku": "S007",
+            "version": 1,
+            "quantity": 7
+          },
+          {
+            "tenant": "T",
+            "sku": "S008",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "T",
+            "sku": "S009",
+            "version": 1,
+            "quantity": 9
+          },
+          {
+            "tenant": "T",
+            "sku": "S010",
+            "version": 1,
+            "quantity": 10
+          },
+          {
+            "tenant": "T",
+            "sku": "S011",
+            "version": 1,
+            "quantity": 11
+          },
+          {
+            "tenant": "T",
+            "sku": "S012",
+            "version": 1,
+            "quantity": 12
+          },
+          {
+            "tenant": "T",
+            "sku": "S013",
+            "version": 1,
+            "quantity": 13
+          },
+          {
+            "tenant": "T",
+            "sku": "S014",
+            "version": 1,
+            "quantity": 14
+          },
+          {
+            "tenant": "T",
+            "sku": "S015",
+            "version": 1,
+            "quantity": 15
+          },
+          {
+            "tenant": "T",
+            "sku": "S016",
+            "version": 1,
+            "quantity": 16
+          },
+          {
+            "tenant": "T",
+            "sku": "S017",
+            "version": 1,
+            "quantity": 17
+          },
+          {
+            "tenant": "T",
+            "sku": "S018",
+            "version": 1,
+            "quantity": 18
+          },
+          {
+            "tenant": "T",
+            "sku": "S019",
+            "version": 1,
+            "quantity": 19
+          },
+          {
+            "tenant": "T",
+            "sku": "S020",
+            "version": 1,
+            "quantity": 20
+          },
+          {
+            "tenant": "T",
+            "sku": "S021",
+            "version": 1,
+            "quantity": 21
+          },
+          {
+            "tenant": "T",
+            "sku": "S022",
+            "version": 1,
+            "quantity": 22
+          },
+          {
+            "tenant": "T",
+            "sku": "S023",
+            "version": 1,
+            "quantity": 23
+          },
+          {
+            "tenant": "T",
+            "sku": "S024",
+            "version": 1,
+            "quantity": 24
+          },
+          {
+            "tenant": "T",
+            "sku": "S025",
+            "version": 1,
+            "quantity": 25
+          },
+          {
+            "tenant": "T",
+            "sku": "S026",
+            "version": 1,
+            "quantity": 26
+          },
+          {
+            "tenant": "T",
+            "sku": "S027",
+            "version": 1,
+            "quantity": 27
+          },
+          {
+            "tenant": "T",
+            "sku": "S028",
+            "version": 1,
+            "quantity": 28
+          },
+          {
+            "tenant": "T",
+            "sku": "S029",
+            "version": 1,
+            "quantity": 29
+          },
+          {
+            "tenant": "T",
+            "sku": "S030",
+            "version": 1,
+            "quantity": 30
+          },
+          {
+            "tenant": "T",
+            "sku": "S031",
+            "version": 1,
+            "quantity": 31
+          },
+          {
+            "tenant": "T",
+            "sku": "S032",
+            "version": 1,
+            "quantity": 32
+          },
+          {
+            "tenant": "T",
+            "sku": "S033",
+            "version": 1,
+            "quantity": 33
+          },
+          {
+            "tenant": "T",
+            "sku": "S034",
+            "version": 1,
+            "quantity": 34
+          },
+          {
+            "tenant": "T",
+            "sku": "S035",
+            "version": 1,
+            "quantity": 35
+          },
+          {
+            "tenant": "T",
+            "sku": "S036",
+            "version": 1,
+            "quantity": 36
+          },
+          {
+            "tenant": "T",
+            "sku": "S037",
+            "version": 1,
+            "quantity": 37
+          },
+          {
+            "tenant": "T",
+            "sku": "S038",
+            "version": 1,
+            "quantity": 38
+          },
+          {
+            "tenant": "T",
+            "sku": "S039",
+            "version": 1,
+            "quantity": 39
+          },
+          {
+            "tenant": "T",
+            "sku": "S040",
+            "version": 1,
+            "quantity": 40
+          },
+          {
+            "tenant": "T",
+            "sku": "S041",
+            "version": 1,
+            "quantity": 41
+          },
+          {
+            "tenant": "T",
+            "sku": "S042",
+            "version": 1,
+            "quantity": 42
+          },
+          {
+            "tenant": "T",
+            "sku": "S043",
+            "version": 1,
+            "quantity": 43
+          },
+          {
+            "tenant": "T",
+            "sku": "S044",
+            "version": 1,
+            "quantity": 44
+          },
+          {
+            "tenant": "T",
+            "sku": "S045",
+            "version": 1,
+            "quantity": 45
+          },
+          {
+            "tenant": "T",
+            "sku": "S046",
+            "version": 1,
+            "quantity": 46
+          },
+          {
+            "tenant": "T",
+            "sku": "S047",
+            "version": 1,
+            "quantity": 47
+          },
+          {
+            "tenant": "T",
+            "sku": "S048",
+            "version": 1,
+            "quantity": 48
+          },
+          {
+            "tenant": "T",
+            "sku": "S049",
+            "version": 1,
+            "quantity": 49
+          },
+          {
+            "tenant": "T",
+            "sku": "S050",
+            "version": 1,
+            "quantity": 50
+          },
+          {
+            "tenant": "T",
+            "sku": "S051",
+            "version": 1,
+            "quantity": 51
+          },
+          {
+            "tenant": "T",
+            "sku": "S052",
+            "version": 1,
+            "quantity": 52
+          },
+          {
+            "tenant": "T",
+            "sku": "S053",
+            "version": 1,
+            "quantity": 53
+          },
+          {
+            "tenant": "T",
+            "sku": "S054",
+            "version": 1,
+            "quantity": 54
+          },
+          {
+            "tenant": "T",
+            "sku": "S055",
+            "version": 1,
+            "quantity": 55
+          },
+          {
+            "tenant": "T",
+            "sku": "S056",
+            "version": 1,
+            "quantity": 56
+          },
+          {
+            "tenant": "T",
+            "sku": "S057",
+            "version": 1,
+            "quantity": 57
+          },
+          {
+            "tenant": "T",
+            "sku": "S058",
+            "version": 1,
+            "quantity": 58
+          },
+          {
+            "tenant": "T",
+            "sku": "S059",
+            "version": 1,
+            "quantity": 59
+          },
+          {
+            "tenant": "T",
+            "sku": "S060",
+            "version": 1,
+            "quantity": 60
+          },
+          {
+            "tenant": "T",
+            "sku": "S061",
+            "version": 1,
+            "quantity": 61
+          },
+          {
+            "tenant": "T",
+            "sku": "S062",
+            "version": 1,
+            "quantity": 62
+          },
+          {
+            "tenant": "T",
+            "sku": "S063",
+            "version": 1,
+            "quantity": 63
+          },
+          {
+            "tenant": "T",
+            "sku": "S064",
+            "version": 1,
+            "quantity": 64
+          },
+          {
+            "tenant": "T",
+            "sku": "S065",
+            "version": 1,
+            "quantity": 65
+          },
+          {
+            "tenant": "T",
+            "sku": "S066",
+            "version": 1,
+            "quantity": 66
+          },
+          {
+            "tenant": "T",
+            "sku": "S067",
+            "version": 1,
+            "quantity": 67
+          },
+          {
+            "tenant": "T",
+            "sku": "S068",
+            "version": 1,
+            "quantity": 68
+          },
+          {
+            "tenant": "T",
+            "sku": "S069",
+            "version": 1,
+            "quantity": 69
+          },
+          {
+            "tenant": "T",
+            "sku": "S070",
+            "version": 1,
+            "quantity": 70
+          },
+          {
+            "tenant": "T",
+            "sku": "S071",
+            "version": 1,
+            "quantity": 71
+          },
+          {
+            "tenant": "T",
+            "sku": "S072",
+            "version": 1,
+            "quantity": 72
+          },
+          {
+            "tenant": "T",
+            "sku": "S073",
+            "version": 1,
+            "quantity": 73
+          },
+          {
+            "tenant": "T",
+            "sku": "S074",
+            "version": 1,
+            "quantity": 74
+          },
+          {
+            "tenant": "T",
+            "sku": "S075",
+            "version": 1,
+            "quantity": 75
+          },
+          {
+            "tenant": "T",
+            "sku": "S076",
+            "version": 1,
+            "quantity": 76
+          },
+          {
+            "tenant": "T",
+            "sku": "S077",
+            "version": 1,
+            "quantity": 77
+          },
+          {
+            "tenant": "T",
+            "sku": "S078",
+            "version": 1,
+            "quantity": 78
+          },
+          {
+            "tenant": "T",
+            "sku": "S079",
+            "version": 1,
+            "quantity": 79
+          },
+          {
+            "tenant": "T",
+            "sku": "S080",
+            "version": 1,
+            "quantity": 80
+          },
+          {
+            "tenant": "T",
+            "sku": "S081",
+            "version": 1,
+            "quantity": 81
+          },
+          {
+            "tenant": "T",
+            "sku": "S082",
+            "version": 1,
+            "quantity": 82
+          },
+          {
+            "tenant": "T",
+            "sku": "S083",
+            "version": 1,
+            "quantity": 83
+          },
+          {
+            "tenant": "T",
+            "sku": "S084",
+            "version": 1,
+            "quantity": 84
+          },
+          {
+            "tenant": "T",
+            "sku": "S085",
+            "version": 1,
+            "quantity": 85
+          },
+          {
+            "tenant": "T",
+            "sku": "S086",
+            "version": 1,
+            "quantity": 86
+          },
+          {
+            "tenant": "T",
+            "sku": "S087",
+            "version": 1,
+            "quantity": 87
+          },
+          {
+            "tenant": "T",
+            "sku": "S088",
+            "version": 1,
+            "quantity": 88
+          },
+          {
+            "tenant": "T",
+            "sku": "S089",
+            "version": 1,
+            "quantity": 89
+          },
+          {
+            "tenant": "T",
+            "sku": "S090",
+            "version": 1,
+            "quantity": 90
+          },
+          {
+            "tenant": "T",
+            "sku": "S091",
+            "version": 1,
+            "quantity": 91
+          },
+          {
+            "tenant": "T",
+            "sku": "S092",
+            "version": 1,
+            "quantity": 92
+          },
+          {
+            "tenant": "T",
+            "sku": "S093",
+            "version": 1,
+            "quantity": 93
+          },
+          {
+            "tenant": "T",
+            "sku": "S094",
+            "version": 1,
+            "quantity": 94
+          },
+          {
+            "tenant": "T",
+            "sku": "S095",
+            "version": 1,
+            "quantity": 95
+          },
+          {
+            "tenant": "T",
+            "sku": "S096",
+            "version": 1,
+            "quantity": 96
+          },
+          {
+            "tenant": "T",
+            "sku": "S097",
+            "version": 1,
+            "quantity": 97
+          },
+          {
+            "tenant": "T",
+            "sku": "S098",
+            "version": 1,
+            "quantity": 98
+          },
+          {
+            "tenant": "T",
+            "sku": "S099",
+            "version": 1,
+            "quantity": 99
+          },
+          {
+            "tenant": "T",
+            "sku": "S100",
+            "version": 1,
+            "quantity": 100
+          },
+          {
+            "tenant": "T",
+            "sku": "S101",
+            "version": 1,
+            "quantity": 101
+          },
+          {
+            "tenant": "T",
+            "sku": "S102",
+            "version": 1,
+            "quantity": 102
+          },
+          {
+            "tenant": "T",
+            "sku": "S103",
+            "version": 1,
+            "quantity": 103
+          },
+          {
+            "tenant": "T",
+            "sku": "S104",
+            "version": 1,
+            "quantity": 104
+          },
+          {
+            "tenant": "T",
+            "sku": "S105",
+            "version": 1,
+            "quantity": 105
+          },
+          {
+            "tenant": "T",
+            "sku": "S106",
+            "version": 1,
+            "quantity": 106
+          },
+          {
+            "tenant": "T",
+            "sku": "S107",
+            "version": 1,
+            "quantity": 107
+          },
+          {
+            "tenant": "T",
+            "sku": "S108",
+            "version": 1,
+            "quantity": 108
+          },
+          {
+            "tenant": "T",
+            "sku": "S109",
+            "version": 1,
+            "quantity": 109
+          },
+          {
+            "tenant": "T",
+            "sku": "S110",
+            "version": 1,
+            "quantity": 110
+          },
+          {
+            "tenant": "T",
+            "sku": "S111",
+            "version": 1,
+            "quantity": 111
+          },
+          {
+            "tenant": "T",
+            "sku": "S112",
+            "version": 1,
+            "quantity": 112
+          },
+          {
+            "tenant": "T",
+            "sku": "S113",
+            "version": 1,
+            "quantity": 113
+          },
+          {
+            "tenant": "T",
+            "sku": "S114",
+            "version": 1,
+            "quantity": 114
+          },
+          {
+            "tenant": "T",
+            "sku": "S115",
+            "version": 1,
+            "quantity": 115
+          },
+          {
+            "tenant": "T",
+            "sku": "S116",
+            "version": 1,
+            "quantity": 116
+          },
+          {
+            "tenant": "T",
+            "sku": "S117",
+            "version": 1,
+            "quantity": 117
+          },
+          {
+            "tenant": "T",
+            "sku": "S118",
+            "version": 1,
+            "quantity": 118
+          },
+          {
+            "tenant": "T",
+            "sku": "S119",
+            "version": 1,
+            "quantity": 119
+          },
+          {
+            "tenant": "T",
+            "sku": "S120",
+            "version": 1,
+            "quantity": 120
+          },
+          {
+            "tenant": "T",
+            "sku": "S121",
+            "version": 1,
+            "quantity": 121
+          },
+          {
+            "tenant": "T",
+            "sku": "S122",
+            "version": 1,
+            "quantity": 122
+          },
+          {
+            "tenant": "T",
+            "sku": "S123",
+            "version": 1,
+            "quantity": 123
+          },
+          {
+            "tenant": "T",
+            "sku": "S124",
+            "version": 1,
+            "quantity": 124
+          },
+          {
+            "tenant": "T",
+            "sku": "S125",
+            "version": 1,
+            "quantity": 125
+          },
+          {
+            "tenant": "T",
+            "sku": "S126",
+            "version": 1,
+            "quantity": 126
+          },
+          {
+            "tenant": "T",
+            "sku": "S127",
+            "version": 1,
+            "quantity": 127
+          },
+          {
+            "tenant": "T",
+            "sku": "S128",
+            "version": 1,
+            "quantity": 128
+          },
+          {
+            "tenant": "T",
+            "sku": "S129",
+            "version": 1,
+            "quantity": 129
+          },
+          {
+            "tenant": "T",
+            "sku": "S130",
+            "version": 1,
+            "quantity": 130
+          },
+          {
+            "tenant": "T",
+            "sku": "S131",
+            "version": 1,
+            "quantity": 131
+          },
+          {
+            "tenant": "T",
+            "sku": "S132",
+            "version": 1,
+            "quantity": 132
+          },
+          {
+            "tenant": "T",
+            "sku": "S133",
+            "version": 1,
+            "quantity": 133
+          },
+          {
+            "tenant": "T",
+            "sku": "S134",
+            "version": 1,
+            "quantity": 134
+          },
+          {
+            "tenant": "T",
+            "sku": "S135",
+            "version": 1,
+            "quantity": 135
+          },
+          {
+            "tenant": "T",
+            "sku": "S136",
+            "version": 1,
+            "quantity": 136
+          },
+          {
+            "tenant": "T",
+            "sku": "S137",
+            "version": 1,
+            "quantity": 137
+          },
+          {
+            "tenant": "T",
+            "sku": "S138",
+            "version": 1,
+            "quantity": 138
+          },
+          {
+            "tenant": "T",
+            "sku": "S139",
+            "version": 1,
+            "quantity": 139
+          },
+          {
+            "tenant": "T",
+            "sku": "S140",
+            "version": 1,
+            "quantity": 140
+          },
+          {
+            "tenant": "T",
+            "sku": "S141",
+            "version": 1,
+            "quantity": 141
+          },
+          {
+            "tenant": "T",
+            "sku": "S142",
+            "version": 1,
+            "quantity": 142
+          },
+          {
+            "tenant": "T",
+            "sku": "S143",
+            "version": 1,
+            "quantity": 143
+          },
+          {
+            "tenant": "T",
+            "sku": "S144",
+            "version": 1,
+            "quantity": 144
+          },
+          {
+            "tenant": "T",
+            "sku": "S145",
+            "version": 1,
+            "quantity": 145
+          },
+          {
+            "tenant": "T",
+            "sku": "S146",
+            "version": 1,
+            "quantity": 146
+          },
+          {
+            "tenant": "T",
+            "sku": "S147",
+            "version": 1,
+            "quantity": 147
+          },
+          {
+            "tenant": "T",
+            "sku": "S148",
+            "version": 1,
+            "quantity": 148
+          },
+          {
+            "tenant": "T",
+            "sku": "S149",
+            "version": 1,
+            "quantity": 149
+          },
+          {
+            "tenant": "T",
+            "sku": "S150",
+            "version": 1,
+            "quantity": 150
+          },
+          {
+            "tenant": "T",
+            "sku": "S151",
+            "version": 1,
+            "quantity": 151
+          },
+          {
+            "tenant": "T",
+            "sku": "S152",
+            "version": 1,
+            "quantity": 152
+          },
+          {
+            "tenant": "T",
+            "sku": "S153",
+            "version": 1,
+            "quantity": 153
+          },
+          {
+            "tenant": "T",
+            "sku": "S154",
+            "version": 1,
+            "quantity": 154
+          },
+          {
+            "tenant": "T",
+            "sku": "S155",
+            "version": 1,
+            "quantity": 155
+          },
+          {
+            "tenant": "T",
+            "sku": "S156",
+            "version": 1,
+            "quantity": 156
+          },
+          {
+            "tenant": "T",
+            "sku": "S157",
+            "version": 1,
+            "quantity": 157
+          },
+          {
+            "tenant": "T",
+            "sku": "S158",
+            "version": 1,
+            "quantity": 158
+          },
+          {
+            "tenant": "T",
+            "sku": "S159",
+            "version": 1,
+            "quantity": 159
+          },
+          {
+            "tenant": "T",
+            "sku": "S160",
+            "version": 1,
+            "quantity": 160
+          },
+          {
+            "tenant": "T",
+            "sku": "S161",
+            "version": 1,
+            "quantity": 161
+          },
+          {
+            "tenant": "T",
+            "sku": "S162",
+            "version": 1,
+            "quantity": 162
+          },
+          {
+            "tenant": "T",
+            "sku": "S163",
+            "version": 1,
+            "quantity": 163
+          },
+          {
+            "tenant": "T",
+            "sku": "S164",
+            "version": 1,
+            "quantity": 164
+          },
+          {
+            "tenant": "T",
+            "sku": "S165",
+            "version": 1,
+            "quantity": 165
+          },
+          {
+            "tenant": "T",
+            "sku": "S166",
+            "version": 1,
+            "quantity": 166
+          },
+          {
+            "tenant": "T",
+            "sku": "S167",
+            "version": 1,
+            "quantity": 167
+          },
+          {
+            "tenant": "T",
+            "sku": "S168",
+            "version": 1,
+            "quantity": 168
+          },
+          {
+            "tenant": "T",
+            "sku": "S169",
+            "version": 1,
+            "quantity": 169
+          },
+          {
+            "tenant": "T",
+            "sku": "S170",
+            "version": 1,
+            "quantity": 170
+          },
+          {
+            "tenant": "T",
+            "sku": "S171",
+            "version": 1,
+            "quantity": 171
+          },
+          {
+            "tenant": "T",
+            "sku": "S172",
+            "version": 1,
+            "quantity": 172
+          },
+          {
+            "tenant": "T",
+            "sku": "S173",
+            "version": 1,
+            "quantity": 173
+          },
+          {
+            "tenant": "T",
+            "sku": "S174",
+            "version": 1,
+            "quantity": 174
+          },
+          {
+            "tenant": "T",
+            "sku": "S175",
+            "version": 1,
+            "quantity": 175
+          },
+          {
+            "tenant": "T",
+            "sku": "S176",
+            "version": 1,
+            "quantity": 176
+          },
+          {
+            "tenant": "T",
+            "sku": "S177",
+            "version": 1,
+            "quantity": 177
+          },
+          {
+            "tenant": "T",
+            "sku": "S178",
+            "version": 1,
+            "quantity": 178
+          },
+          {
+            "tenant": "T",
+            "sku": "S179",
+            "version": 1,
+            "quantity": 179
+          },
+          {
+            "tenant": "T",
+            "sku": "S180",
+            "version": 1,
+            "quantity": 180
+          },
+          {
+            "tenant": "T",
+            "sku": "S181",
+            "version": 1,
+            "quantity": 181
+          },
+          {
+            "tenant": "T",
+            "sku": "S182",
+            "version": 1,
+            "quantity": 182
+          },
+          {
+            "tenant": "T",
+            "sku": "S183",
+            "version": 1,
+            "quantity": 183
+          },
+          {
+            "tenant": "T",
+            "sku": "S184",
+            "version": 1,
+            "quantity": 184
+          },
+          {
+            "tenant": "T",
+            "sku": "S185",
+            "version": 1,
+            "quantity": 185
+          },
+          {
+            "tenant": "T",
+            "sku": "S186",
+            "version": 1,
+            "quantity": 186
+          },
+          {
+            "tenant": "T",
+            "sku": "S187",
+            "version": 1,
+            "quantity": 187
+          },
+          {
+            "tenant": "T",
+            "sku": "S188",
+            "version": 1,
+            "quantity": 188
+          },
+          {
+            "tenant": "T",
+            "sku": "S189",
+            "version": 1,
+            "quantity": 189
+          },
+          {
+            "tenant": "T",
+            "sku": "S190",
+            "version": 1,
+            "quantity": 190
+          },
+          {
+            "tenant": "T",
+            "sku": "S191",
+            "version": 1,
+            "quantity": 191
+          },
+          {
+            "tenant": "T",
+            "sku": "S192",
+            "version": 1,
+            "quantity": 192
+          },
+          {
+            "tenant": "T",
+            "sku": "S193",
+            "version": 1,
+            "quantity": 193
+          },
+          {
+            "tenant": "T",
+            "sku": "S194",
+            "version": 1,
+            "quantity": 194
+          },
+          {
+            "tenant": "T",
+            "sku": "S195",
+            "version": 1,
+            "quantity": 195
+          },
+          {
+            "tenant": "T",
+            "sku": "S196",
+            "version": 1,
+            "quantity": 196
+          },
+          {
+            "tenant": "T",
+            "sku": "S197",
+            "version": 1,
+            "quantity": 197
+          },
+          {
+            "tenant": "T",
+            "sku": "S198",
+            "version": 1,
+            "quantity": 198
+          },
+          {
+            "tenant": "T",
+            "sku": "S199",
+            "version": 1,
+            "quantity": 199
+          },
+          {
+            "tenant": "T",
+            "sku": "S200",
+            "version": 1,
+            "quantity": 200
+          },
+          {
+            "tenant": "T",
+            "sku": "S201",
+            "version": 1,
+            "quantity": 201
+          },
+          {
+            "tenant": "T",
+            "sku": "S202",
+            "version": 1,
+            "quantity": 202
+          },
+          {
+            "tenant": "T",
+            "sku": "S203",
+            "version": 1,
+            "quantity": 203
+          },
+          {
+            "tenant": "T",
+            "sku": "S204",
+            "version": 1,
+            "quantity": 204
+          },
+          {
+            "tenant": "T",
+            "sku": "S205",
+            "version": 1,
+            "quantity": 205
+          },
+          {
+            "tenant": "T",
+            "sku": "S206",
+            "version": 1,
+            "quantity": 206
+          },
+          {
+            "tenant": "T",
+            "sku": "S207",
+            "version": 1,
+            "quantity": 207
+          },
+          {
+            "tenant": "T",
+            "sku": "S208",
+            "version": 1,
+            "quantity": 208
+          },
+          {
+            "tenant": "T",
+            "sku": "S209",
+            "version": 1,
+            "quantity": 209
+          },
+          {
+            "tenant": "T",
+            "sku": "S210",
+            "version": 1,
+            "quantity": 210
+          },
+          {
+            "tenant": "T",
+            "sku": "S211",
+            "version": 1,
+            "quantity": 211
+          },
+          {
+            "tenant": "T",
+            "sku": "S212",
+            "version": 1,
+            "quantity": 212
+          },
+          {
+            "tenant": "T",
+            "sku": "S213",
+            "version": 1,
+            "quantity": 213
+          },
+          {
+            "tenant": "T",
+            "sku": "S214",
+            "version": 1,
+            "quantity": 214
+          },
+          {
+            "tenant": "T",
+            "sku": "S215",
+            "version": 1,
+            "quantity": 215
+          },
+          {
+            "tenant": "T",
+            "sku": "S216",
+            "version": 1,
+            "quantity": 216
+          },
+          {
+            "tenant": "T",
+            "sku": "S217",
+            "version": 1,
+            "quantity": 217
+          },
+          {
+            "tenant": "T",
+            "sku": "S218",
+            "version": 1,
+            "quantity": 218
+          },
+          {
+            "tenant": "T",
+            "sku": "S219",
+            "version": 1,
+            "quantity": 219
+          },
+          {
+            "tenant": "T",
+            "sku": "S220",
+            "version": 1,
+            "quantity": 220
+          },
+          {
+            "tenant": "T",
+            "sku": "S221",
+            "version": 1,
+            "quantity": 221
+          },
+          {
+            "tenant": "T",
+            "sku": "S222",
+            "version": 1,
+            "quantity": 222
+          },
+          {
+            "tenant": "T",
+            "sku": "S223",
+            "version": 1,
+            "quantity": 223
+          },
+          {
+            "tenant": "T",
+            "sku": "S224",
+            "version": 1,
+            "quantity": 224
+          },
+          {
+            "tenant": "T",
+            "sku": "S225",
+            "version": 1,
+            "quantity": 225
+          },
+          {
+            "tenant": "T",
+            "sku": "S226",
+            "version": 1,
+            "quantity": 226
+          },
+          {
+            "tenant": "T",
+            "sku": "S227",
+            "version": 1,
+            "quantity": 227
+          },
+          {
+            "tenant": "T",
+            "sku": "S228",
+            "version": 1,
+            "quantity": 228
+          },
+          {
+            "tenant": "T",
+            "sku": "S229",
+            "version": 1,
+            "quantity": 229
+          },
+          {
+            "tenant": "T",
+            "sku": "S230",
+            "version": 1,
+            "quantity": 230
+          },
+          {
+            "tenant": "T",
+            "sku": "S231",
+            "version": 1,
+            "quantity": 231
+          },
+          {
+            "tenant": "T",
+            "sku": "S232",
+            "version": 1,
+            "quantity": 232
+          },
+          {
+            "tenant": "T",
+            "sku": "S233",
+            "version": 1,
+            "quantity": 233
+          },
+          {
+            "tenant": "T",
+            "sku": "S234",
+            "version": 1,
+            "quantity": 234
+          },
+          {
+            "tenant": "T",
+            "sku": "S235",
+            "version": 1,
+            "quantity": 235
+          },
+          {
+            "tenant": "T",
+            "sku": "S236",
+            "version": 1,
+            "quantity": 236
+          },
+          {
+            "tenant": "T",
+            "sku": "S237",
+            "version": 1,
+            "quantity": 237
+          },
+          {
+            "tenant": "T",
+            "sku": "S238",
+            "version": 1,
+            "quantity": 238
+          },
+          {
+            "tenant": "T",
+            "sku": "S239",
+            "version": 1,
+            "quantity": 239
+          },
+          {
+            "tenant": "T",
+            "sku": "S240",
+            "version": 1,
+            "quantity": 240
+          },
+          {
+            "tenant": "T",
+            "sku": "S241",
+            "version": 1,
+            "quantity": 241
+          },
+          {
+            "tenant": "T",
+            "sku": "S242",
+            "version": 1,
+            "quantity": 242
+          },
+          {
+            "tenant": "T",
+            "sku": "S243",
+            "version": 1,
+            "quantity": 243
+          },
+          {
+            "tenant": "T",
+            "sku": "S244",
+            "version": 1,
+            "quantity": 244
+          },
+          {
+            "tenant": "T",
+            "sku": "S245",
+            "version": 1,
+            "quantity": 245
+          },
+          {
+            "tenant": "T",
+            "sku": "S246",
+            "version": 1,
+            "quantity": 246
+          },
+          {
+            "tenant": "T",
+            "sku": "S247",
+            "version": 1,
+            "quantity": 247
+          },
+          {
+            "tenant": "T",
+            "sku": "S248",
+            "version": 1,
+            "quantity": 248
+          },
+          {
+            "tenant": "T",
+            "sku": "S249",
+            "version": 1,
+            "quantity": 249
+          },
+          {
+            "tenant": "T",
+            "sku": "S250",
+            "version": 1,
+            "quantity": 250
+          },
+          {
+            "tenant": "T",
+            "sku": "S251",
+            "version": 1,
+            "quantity": 251
+          },
+          {
+            "tenant": "T",
+            "sku": "S252",
+            "version": 1,
+            "quantity": 252
+          },
+          {
+            "tenant": "T",
+            "sku": "S253",
+            "version": 1,
+            "quantity": 253
+          },
+          {
+            "tenant": "T",
+            "sku": "S254",
+            "version": 1,
+            "quantity": 254
+          },
+          {
+            "tenant": "T",
+            "sku": "S255",
+            "version": 1,
+            "quantity": 255
+          },
+          {
+            "tenant": "T",
+            "sku": "S256",
+            "version": 1,
+            "quantity": 256
+          }
+        ],
+        "results": [
+          "accepted"
+        ]
+      }
+    },
+    {
+      "id": "TC-BULK-INVALID-LAST-NO-PARTIAL",
+      "batches": [
+        [
+          {
+            "tenant": "T",
+            "sku": "S256",
+            "version": 1,
+            "quantity": 256
+          },
+          {
+            "tenant": "T",
+            "sku": "S255",
+            "version": 1,
+            "quantity": 255
+          },
+          {
+            "tenant": "T",
+            "sku": "S254",
+            "version": 1,
+            "quantity": 254
+          },
+          {
+            "tenant": "T",
+            "sku": "S253",
+            "version": 1,
+            "quantity": 253
+          },
+          {
+            "tenant": "T",
+            "sku": "S252",
+            "version": 1,
+            "quantity": 252
+          },
+          {
+            "tenant": "T",
+            "sku": "S251",
+            "version": 1,
+            "quantity": 251
+          },
+          {
+            "tenant": "T",
+            "sku": "S250",
+            "version": 1,
+            "quantity": 250
+          },
+          {
+            "tenant": "T",
+            "sku": "S249",
+            "version": 1,
+            "quantity": 249
+          },
+          {
+            "tenant": "T",
+            "sku": "S248",
+            "version": 1,
+            "quantity": 248
+          },
+          {
+            "tenant": "T",
+            "sku": "S247",
+            "version": 1,
+            "quantity": 247
+          },
+          {
+            "tenant": "T",
+            "sku": "S246",
+            "version": 1,
+            "quantity": 246
+          },
+          {
+            "tenant": "T",
+            "sku": "S245",
+            "version": 1,
+            "quantity": 245
+          },
+          {
+            "tenant": "T",
+            "sku": "S244",
+            "version": 1,
+            "quantity": 244
+          },
+          {
+            "tenant": "T",
+            "sku": "S243",
+            "version": 1,
+            "quantity": 243
+          },
+          {
+            "tenant": "T",
+            "sku": "S242",
+            "version": 1,
+            "quantity": 242
+          },
+          {
+            "tenant": "T",
+            "sku": "S241",
+            "version": 1,
+            "quantity": 241
+          },
+          {
+            "tenant": "T",
+            "sku": "S240",
+            "version": 1,
+            "quantity": 240
+          },
+          {
+            "tenant": "T",
+            "sku": "S239",
+            "version": 1,
+            "quantity": 239
+          },
+          {
+            "tenant": "T",
+            "sku": "S238",
+            "version": 1,
+            "quantity": 238
+          },
+          {
+            "tenant": "T",
+            "sku": "S237",
+            "version": 1,
+            "quantity": 237
+          },
+          {
+            "tenant": "T",
+            "sku": "S236",
+            "version": 1,
+            "quantity": 236
+          },
+          {
+            "tenant": "T",
+            "sku": "S235",
+            "version": 1,
+            "quantity": 235
+          },
+          {
+            "tenant": "T",
+            "sku": "S234",
+            "version": 1,
+            "quantity": 234
+          },
+          {
+            "tenant": "T",
+            "sku": "S233",
+            "version": 1,
+            "quantity": 233
+          },
+          {
+            "tenant": "T",
+            "sku": "S232",
+            "version": 1,
+            "quantity": 232
+          },
+          {
+            "tenant": "T",
+            "sku": "S231",
+            "version": 1,
+            "quantity": 231
+          },
+          {
+            "tenant": "T",
+            "sku": "S230",
+            "version": 1,
+            "quantity": 230
+          },
+          {
+            "tenant": "T",
+            "sku": "S229",
+            "version": 1,
+            "quantity": 229
+          },
+          {
+            "tenant": "T",
+            "sku": "S228",
+            "version": 1,
+            "quantity": 228
+          },
+          {
+            "tenant": "T",
+            "sku": "S227",
+            "version": 1,
+            "quantity": 227
+          },
+          {
+            "tenant": "T",
+            "sku": "S226",
+            "version": 1,
+            "quantity": 226
+          },
+          {
+            "tenant": "T",
+            "sku": "S225",
+            "version": 1,
+            "quantity": 225
+          },
+          {
+            "tenant": "T",
+            "sku": "S224",
+            "version": 1,
+            "quantity": 224
+          },
+          {
+            "tenant": "T",
+            "sku": "S223",
+            "version": 1,
+            "quantity": 223
+          },
+          {
+            "tenant": "T",
+            "sku": "S222",
+            "version": 1,
+            "quantity": 222
+          },
+          {
+            "tenant": "T",
+            "sku": "S221",
+            "version": 1,
+            "quantity": 221
+          },
+          {
+            "tenant": "T",
+            "sku": "S220",
+            "version": 1,
+            "quantity": 220
+          },
+          {
+            "tenant": "T",
+            "sku": "S219",
+            "version": 1,
+            "quantity": 219
+          },
+          {
+            "tenant": "T",
+            "sku": "S218",
+            "version": 1,
+            "quantity": 218
+          },
+          {
+            "tenant": "T",
+            "sku": "S217",
+            "version": 1,
+            "quantity": 217
+          },
+          {
+            "tenant": "T",
+            "sku": "S216",
+            "version": 1,
+            "quantity": 216
+          },
+          {
+            "tenant": "T",
+            "sku": "S215",
+            "version": 1,
+            "quantity": 215
+          },
+          {
+            "tenant": "T",
+            "sku": "S214",
+            "version": 1,
+            "quantity": 214
+          },
+          {
+            "tenant": "T",
+            "sku": "S213",
+            "version": 1,
+            "quantity": 213
+          },
+          {
+            "tenant": "T",
+            "sku": "S212",
+            "version": 1,
+            "quantity": 212
+          },
+          {
+            "tenant": "T",
+            "sku": "S211",
+            "version": 1,
+            "quantity": 211
+          },
+          {
+            "tenant": "T",
+            "sku": "S210",
+            "version": 1,
+            "quantity": 210
+          },
+          {
+            "tenant": "T",
+            "sku": "S209",
+            "version": 1,
+            "quantity": 209
+          },
+          {
+            "tenant": "T",
+            "sku": "S208",
+            "version": 1,
+            "quantity": 208
+          },
+          {
+            "tenant": "T",
+            "sku": "S207",
+            "version": 1,
+            "quantity": 207
+          },
+          {
+            "tenant": "T",
+            "sku": "S206",
+            "version": 1,
+            "quantity": 206
+          },
+          {
+            "tenant": "T",
+            "sku": "S205",
+            "version": 1,
+            "quantity": 205
+          },
+          {
+            "tenant": "T",
+            "sku": "S204",
+            "version": 1,
+            "quantity": 204
+          },
+          {
+            "tenant": "T",
+            "sku": "S203",
+            "version": 1,
+            "quantity": 203
+          },
+          {
+            "tenant": "T",
+            "sku": "S202",
+            "version": 1,
+            "quantity": 202
+          },
+          {
+            "tenant": "T",
+            "sku": "S201",
+            "version": 1,
+            "quantity": 201
+          },
+          {
+            "tenant": "T",
+            "sku": "S200",
+            "version": 1,
+            "quantity": 200
+          },
+          {
+            "tenant": "T",
+            "sku": "S199",
+            "version": 1,
+            "quantity": 199
+          },
+          {
+            "tenant": "T",
+            "sku": "S198",
+            "version": 1,
+            "quantity": 198
+          },
+          {
+            "tenant": "T",
+            "sku": "S197",
+            "version": 1,
+            "quantity": 197
+          },
+          {
+            "tenant": "T",
+            "sku": "S196",
+            "version": 1,
+            "quantity": 196
+          },
+          {
+            "tenant": "T",
+            "sku": "S195",
+            "version": 1,
+            "quantity": 195
+          },
+          {
+            "tenant": "T",
+            "sku": "S194",
+            "version": 1,
+            "quantity": 194
+          },
+          {
+            "tenant": "T",
+            "sku": "S193",
+            "version": 1,
+            "quantity": 193
+          },
+          {
+            "tenant": "T",
+            "sku": "S192",
+            "version": 1,
+            "quantity": 192
+          },
+          {
+            "tenant": "T",
+            "sku": "S191",
+            "version": 1,
+            "quantity": 191
+          },
+          {
+            "tenant": "T",
+            "sku": "S190",
+            "version": 1,
+            "quantity": 190
+          },
+          {
+            "tenant": "T",
+            "sku": "S189",
+            "version": 1,
+            "quantity": 189
+          },
+          {
+            "tenant": "T",
+            "sku": "S188",
+            "version": 1,
+            "quantity": 188
+          },
+          {
+            "tenant": "T",
+            "sku": "S187",
+            "version": 1,
+            "quantity": 187
+          },
+          {
+            "tenant": "T",
+            "sku": "S186",
+            "version": 1,
+            "quantity": 186
+          },
+          {
+            "tenant": "T",
+            "sku": "S185",
+            "version": 1,
+            "quantity": 185
+          },
+          {
+            "tenant": "T",
+            "sku": "S184",
+            "version": 1,
+            "quantity": 184
+          },
+          {
+            "tenant": "T",
+            "sku": "S183",
+            "version": 1,
+            "quantity": 183
+          },
+          {
+            "tenant": "T",
+            "sku": "S182",
+            "version": 1,
+            "quantity": 182
+          },
+          {
+            "tenant": "T",
+            "sku": "S181",
+            "version": 1,
+            "quantity": 181
+          },
+          {
+            "tenant": "T",
+            "sku": "S180",
+            "version": 1,
+            "quantity": 180
+          },
+          {
+            "tenant": "T",
+            "sku": "S179",
+            "version": 1,
+            "quantity": 179
+          },
+          {
+            "tenant": "T",
+            "sku": "S178",
+            "version": 1,
+            "quantity": 178
+          },
+          {
+            "tenant": "T",
+            "sku": "S177",
+            "version": 1,
+            "quantity": 177
+          },
+          {
+            "tenant": "T",
+            "sku": "S176",
+            "version": 1,
+            "quantity": 176
+          },
+          {
+            "tenant": "T",
+            "sku": "S175",
+            "version": 1,
+            "quantity": 175
+          },
+          {
+            "tenant": "T",
+            "sku": "S174",
+            "version": 1,
+            "quantity": 174
+          },
+          {
+            "tenant": "T",
+            "sku": "S173",
+            "version": 1,
+            "quantity": 173
+          },
+          {
+            "tenant": "T",
+            "sku": "S172",
+            "version": 1,
+            "quantity": 172
+          },
+          {
+            "tenant": "T",
+            "sku": "S171",
+            "version": 1,
+            "quantity": 171
+          },
+          {
+            "tenant": "T",
+            "sku": "S170",
+            "version": 1,
+            "quantity": 170
+          },
+          {
+            "tenant": "T",
+            "sku": "S169",
+            "version": 1,
+            "quantity": 169
+          },
+          {
+            "tenant": "T",
+            "sku": "S168",
+            "version": 1,
+            "quantity": 168
+          },
+          {
+            "tenant": "T",
+            "sku": "S167",
+            "version": 1,
+            "quantity": 167
+          },
+          {
+            "tenant": "T",
+            "sku": "S166",
+            "version": 1,
+            "quantity": 166
+          },
+          {
+            "tenant": "T",
+            "sku": "S165",
+            "version": 1,
+            "quantity": 165
+          },
+          {
+            "tenant": "T",
+            "sku": "S164",
+            "version": 1,
+            "quantity": 164
+          },
+          {
+            "tenant": "T",
+            "sku": "S163",
+            "version": 1,
+            "quantity": 163
+          },
+          {
+            "tenant": "T",
+            "sku": "S162",
+            "version": 1,
+            "quantity": 162
+          },
+          {
+            "tenant": "T",
+            "sku": "S161",
+            "version": 1,
+            "quantity": 161
+          },
+          {
+            "tenant": "T",
+            "sku": "S160",
+            "version": 1,
+            "quantity": 160
+          },
+          {
+            "tenant": "T",
+            "sku": "S159",
+            "version": 1,
+            "quantity": 159
+          },
+          {
+            "tenant": "T",
+            "sku": "S158",
+            "version": 1,
+            "quantity": 158
+          },
+          {
+            "tenant": "T",
+            "sku": "S157",
+            "version": 1,
+            "quantity": 157
+          },
+          {
+            "tenant": "T",
+            "sku": "S156",
+            "version": 1,
+            "quantity": 156
+          },
+          {
+            "tenant": "T",
+            "sku": "S155",
+            "version": 1,
+            "quantity": 155
+          },
+          {
+            "tenant": "T",
+            "sku": "S154",
+            "version": 1,
+            "quantity": 154
+          },
+          {
+            "tenant": "T",
+            "sku": "S153",
+            "version": 1,
+            "quantity": 153
+          },
+          {
+            "tenant": "T",
+            "sku": "S152",
+            "version": 1,
+            "quantity": 152
+          },
+          {
+            "tenant": "T",
+            "sku": "S151",
+            "version": 1,
+            "quantity": 151
+          },
+          {
+            "tenant": "T",
+            "sku": "S150",
+            "version": 1,
+            "quantity": 150
+          },
+          {
+            "tenant": "T",
+            "sku": "S149",
+            "version": 1,
+            "quantity": 149
+          },
+          {
+            "tenant": "T",
+            "sku": "S148",
+            "version": 1,
+            "quantity": 148
+          },
+          {
+            "tenant": "T",
+            "sku": "S147",
+            "version": 1,
+            "quantity": 147
+          },
+          {
+            "tenant": "T",
+            "sku": "S146",
+            "version": 1,
+            "quantity": 146
+          },
+          {
+            "tenant": "T",
+            "sku": "S145",
+            "version": 1,
+            "quantity": 145
+          },
+          {
+            "tenant": "T",
+            "sku": "S144",
+            "version": 1,
+            "quantity": 144
+          },
+          {
+            "tenant": "T",
+            "sku": "S143",
+            "version": 1,
+            "quantity": 143
+          },
+          {
+            "tenant": "T",
+            "sku": "S142",
+            "version": 1,
+            "quantity": 142
+          },
+          {
+            "tenant": "T",
+            "sku": "S141",
+            "version": 1,
+            "quantity": 141
+          },
+          {
+            "tenant": "T",
+            "sku": "S140",
+            "version": 1,
+            "quantity": 140
+          },
+          {
+            "tenant": "T",
+            "sku": "S139",
+            "version": 1,
+            "quantity": 139
+          },
+          {
+            "tenant": "T",
+            "sku": "S138",
+            "version": 1,
+            "quantity": 138
+          },
+          {
+            "tenant": "T",
+            "sku": "S137",
+            "version": 1,
+            "quantity": 137
+          },
+          {
+            "tenant": "T",
+            "sku": "S136",
+            "version": 1,
+            "quantity": 136
+          },
+          {
+            "tenant": "T",
+            "sku": "S135",
+            "version": 1,
+            "quantity": 135
+          },
+          {
+            "tenant": "T",
+            "sku": "S134",
+            "version": 1,
+            "quantity": 134
+          },
+          {
+            "tenant": "T",
+            "sku": "S133",
+            "version": 1,
+            "quantity": 133
+          },
+          {
+            "tenant": "T",
+            "sku": "S132",
+            "version": 1,
+            "quantity": 132
+          },
+          {
+            "tenant": "T",
+            "sku": "S131",
+            "version": 1,
+            "quantity": 131
+          },
+          {
+            "tenant": "T",
+            "sku": "S130",
+            "version": 1,
+            "quantity": 130
+          },
+          {
+            "tenant": "T",
+            "sku": "S129",
+            "version": 1,
+            "quantity": 129
+          },
+          {
+            "tenant": "T",
+            "sku": "S128",
+            "version": 1,
+            "quantity": 128
+          },
+          {
+            "tenant": "T",
+            "sku": "S127",
+            "version": 1,
+            "quantity": 127
+          },
+          {
+            "tenant": "T",
+            "sku": "S126",
+            "version": 1,
+            "quantity": 126
+          },
+          {
+            "tenant": "T",
+            "sku": "S125",
+            "version": 1,
+            "quantity": 125
+          },
+          {
+            "tenant": "T",
+            "sku": "S124",
+            "version": 1,
+            "quantity": 124
+          },
+          {
+            "tenant": "T",
+            "sku": "S123",
+            "version": 1,
+            "quantity": 123
+          },
+          {
+            "tenant": "T",
+            "sku": "S122",
+            "version": 1,
+            "quantity": 122
+          },
+          {
+            "tenant": "T",
+            "sku": "S121",
+            "version": 1,
+            "quantity": 121
+          },
+          {
+            "tenant": "T",
+            "sku": "S120",
+            "version": 1,
+            "quantity": 120
+          },
+          {
+            "tenant": "T",
+            "sku": "S119",
+            "version": 1,
+            "quantity": 119
+          },
+          {
+            "tenant": "T",
+            "sku": "S118",
+            "version": 1,
+            "quantity": 118
+          },
+          {
+            "tenant": "T",
+            "sku": "S117",
+            "version": 1,
+            "quantity": 117
+          },
+          {
+            "tenant": "T",
+            "sku": "S116",
+            "version": 1,
+            "quantity": 116
+          },
+          {
+            "tenant": "T",
+            "sku": "S115",
+            "version": 1,
+            "quantity": 115
+          },
+          {
+            "tenant": "T",
+            "sku": "S114",
+            "version": 1,
+            "quantity": 114
+          },
+          {
+            "tenant": "T",
+            "sku": "S113",
+            "version": 1,
+            "quantity": 113
+          },
+          {
+            "tenant": "T",
+            "sku": "S112",
+            "version": 1,
+            "quantity": 112
+          },
+          {
+            "tenant": "T",
+            "sku": "S111",
+            "version": 1,
+            "quantity": 111
+          },
+          {
+            "tenant": "T",
+            "sku": "S110",
+            "version": 1,
+            "quantity": 110
+          },
+          {
+            "tenant": "T",
+            "sku": "S109",
+            "version": 1,
+            "quantity": 109
+          },
+          {
+            "tenant": "T",
+            "sku": "S108",
+            "version": 1,
+            "quantity": 108
+          },
+          {
+            "tenant": "T",
+            "sku": "S107",
+            "version": 1,
+            "quantity": 107
+          },
+          {
+            "tenant": "T",
+            "sku": "S106",
+            "version": 1,
+            "quantity": 106
+          },
+          {
+            "tenant": "T",
+            "sku": "S105",
+            "version": 1,
+            "quantity": 105
+          },
+          {
+            "tenant": "T",
+            "sku": "S104",
+            "version": 1,
+            "quantity": 104
+          },
+          {
+            "tenant": "T",
+            "sku": "S103",
+            "version": 1,
+            "quantity": 103
+          },
+          {
+            "tenant": "T",
+            "sku": "S102",
+            "version": 1,
+            "quantity": 102
+          },
+          {
+            "tenant": "T",
+            "sku": "S101",
+            "version": 1,
+            "quantity": 101
+          },
+          {
+            "tenant": "T",
+            "sku": "S100",
+            "version": 1,
+            "quantity": 100
+          },
+          {
+            "tenant": "T",
+            "sku": "S099",
+            "version": 1,
+            "quantity": 99
+          },
+          {
+            "tenant": "T",
+            "sku": "S098",
+            "version": 1,
+            "quantity": 98
+          },
+          {
+            "tenant": "T",
+            "sku": "S097",
+            "version": 1,
+            "quantity": 97
+          },
+          {
+            "tenant": "T",
+            "sku": "S096",
+            "version": 1,
+            "quantity": 96
+          },
+          {
+            "tenant": "T",
+            "sku": "S095",
+            "version": 1,
+            "quantity": 95
+          },
+          {
+            "tenant": "T",
+            "sku": "S094",
+            "version": 1,
+            "quantity": 94
+          },
+          {
+            "tenant": "T",
+            "sku": "S093",
+            "version": 1,
+            "quantity": 93
+          },
+          {
+            "tenant": "T",
+            "sku": "S092",
+            "version": 1,
+            "quantity": 92
+          },
+          {
+            "tenant": "T",
+            "sku": "S091",
+            "version": 1,
+            "quantity": 91
+          },
+          {
+            "tenant": "T",
+            "sku": "S090",
+            "version": 1,
+            "quantity": 90
+          },
+          {
+            "tenant": "T",
+            "sku": "S089",
+            "version": 1,
+            "quantity": 89
+          },
+          {
+            "tenant": "T",
+            "sku": "S088",
+            "version": 1,
+            "quantity": 88
+          },
+          {
+            "tenant": "T",
+            "sku": "S087",
+            "version": 1,
+            "quantity": 87
+          },
+          {
+            "tenant": "T",
+            "sku": "S086",
+            "version": 1,
+            "quantity": 86
+          },
+          {
+            "tenant": "T",
+            "sku": "S085",
+            "version": 1,
+            "quantity": 85
+          },
+          {
+            "tenant": "T",
+            "sku": "S084",
+            "version": 1,
+            "quantity": 84
+          },
+          {
+            "tenant": "T",
+            "sku": "S083",
+            "version": 1,
+            "quantity": 83
+          },
+          {
+            "tenant": "T",
+            "sku": "S082",
+            "version": 1,
+            "quantity": 82
+          },
+          {
+            "tenant": "T",
+            "sku": "S081",
+            "version": 1,
+            "quantity": 81
+          },
+          {
+            "tenant": "T",
+            "sku": "S080",
+            "version": 1,
+            "quantity": 80
+          },
+          {
+            "tenant": "T",
+            "sku": "S079",
+            "version": 1,
+            "quantity": 79
+          },
+          {
+            "tenant": "T",
+            "sku": "S078",
+            "version": 1,
+            "quantity": 78
+          },
+          {
+            "tenant": "T",
+            "sku": "S077",
+            "version": 1,
+            "quantity": 77
+          },
+          {
+            "tenant": "T",
+            "sku": "S076",
+            "version": 1,
+            "quantity": 76
+          },
+          {
+            "tenant": "T",
+            "sku": "S075",
+            "version": 1,
+            "quantity": 75
+          },
+          {
+            "tenant": "T",
+            "sku": "S074",
+            "version": 1,
+            "quantity": 74
+          },
+          {
+            "tenant": "T",
+            "sku": "S073",
+            "version": 1,
+            "quantity": 73
+          },
+          {
+            "tenant": "T",
+            "sku": "S072",
+            "version": 1,
+            "quantity": 72
+          },
+          {
+            "tenant": "T",
+            "sku": "S071",
+            "version": 1,
+            "quantity": 71
+          },
+          {
+            "tenant": "T",
+            "sku": "S070",
+            "version": 1,
+            "quantity": 70
+          },
+          {
+            "tenant": "T",
+            "sku": "S069",
+            "version": 1,
+            "quantity": 69
+          },
+          {
+            "tenant": "T",
+            "sku": "S068",
+            "version": 1,
+            "quantity": 68
+          },
+          {
+            "tenant": "T",
+            "sku": "S067",
+            "version": 1,
+            "quantity": 67
+          },
+          {
+            "tenant": "T",
+            "sku": "S066",
+            "version": 1,
+            "quantity": 66
+          },
+          {
+            "tenant": "T",
+            "sku": "S065",
+            "version": 1,
+            "quantity": 65
+          },
+          {
+            "tenant": "T",
+            "sku": "S064",
+            "version": 1,
+            "quantity": 64
+          },
+          {
+            "tenant": "T",
+            "sku": "S063",
+            "version": 1,
+            "quantity": 63
+          },
+          {
+            "tenant": "T",
+            "sku": "S062",
+            "version": 1,
+            "quantity": 62
+          },
+          {
+            "tenant": "T",
+            "sku": "S061",
+            "version": 1,
+            "quantity": 61
+          },
+          {
+            "tenant": "T",
+            "sku": "S060",
+            "version": 1,
+            "quantity": 60
+          },
+          {
+            "tenant": "T",
+            "sku": "S059",
+            "version": 1,
+            "quantity": 59
+          },
+          {
+            "tenant": "T",
+            "sku": "S058",
+            "version": 1,
+            "quantity": 58
+          },
+          {
+            "tenant": "T",
+            "sku": "S057",
+            "version": 1,
+            "quantity": 57
+          },
+          {
+            "tenant": "T",
+            "sku": "S056",
+            "version": 1,
+            "quantity": 56
+          },
+          {
+            "tenant": "T",
+            "sku": "S055",
+            "version": 1,
+            "quantity": 55
+          },
+          {
+            "tenant": "T",
+            "sku": "S054",
+            "version": 1,
+            "quantity": 54
+          },
+          {
+            "tenant": "T",
+            "sku": "S053",
+            "version": 1,
+            "quantity": 53
+          },
+          {
+            "tenant": "T",
+            "sku": "S052",
+            "version": 1,
+            "quantity": 52
+          },
+          {
+            "tenant": "T",
+            "sku": "S051",
+            "version": 1,
+            "quantity": 51
+          },
+          {
+            "tenant": "T",
+            "sku": "S050",
+            "version": 1,
+            "quantity": 50
+          },
+          {
+            "tenant": "T",
+            "sku": "S049",
+            "version": 1,
+            "quantity": 49
+          },
+          {
+            "tenant": "T",
+            "sku": "S048",
+            "version": 1,
+            "quantity": 48
+          },
+          {
+            "tenant": "T",
+            "sku": "S047",
+            "version": 1,
+            "quantity": 47
+          },
+          {
+            "tenant": "T",
+            "sku": "S046",
+            "version": 1,
+            "quantity": 46
+          },
+          {
+            "tenant": "T",
+            "sku": "S045",
+            "version": 1,
+            "quantity": 45
+          },
+          {
+            "tenant": "T",
+            "sku": "S044",
+            "version": 1,
+            "quantity": 44
+          },
+          {
+            "tenant": "T",
+            "sku": "S043",
+            "version": 1,
+            "quantity": 43
+          },
+          {
+            "tenant": "T",
+            "sku": "S042",
+            "version": 1,
+            "quantity": 42
+          },
+          {
+            "tenant": "T",
+            "sku": "S041",
+            "version": 1,
+            "quantity": 41
+          },
+          {
+            "tenant": "T",
+            "sku": "S040",
+            "version": 1,
+            "quantity": 40
+          },
+          {
+            "tenant": "T",
+            "sku": "S039",
+            "version": 1,
+            "quantity": 39
+          },
+          {
+            "tenant": "T",
+            "sku": "S038",
+            "version": 1,
+            "quantity": 38
+          },
+          {
+            "tenant": "T",
+            "sku": "S037",
+            "version": 1,
+            "quantity": 37
+          },
+          {
+            "tenant": "T",
+            "sku": "S036",
+            "version": 1,
+            "quantity": 36
+          },
+          {
+            "tenant": "T",
+            "sku": "S035",
+            "version": 1,
+            "quantity": 35
+          },
+          {
+            "tenant": "T",
+            "sku": "S034",
+            "version": 1,
+            "quantity": 34
+          },
+          {
+            "tenant": "T",
+            "sku": "S033",
+            "version": 1,
+            "quantity": 33
+          },
+          {
+            "tenant": "T",
+            "sku": "S032",
+            "version": 1,
+            "quantity": 32
+          },
+          {
+            "tenant": "T",
+            "sku": "S031",
+            "version": 1,
+            "quantity": 31
+          },
+          {
+            "tenant": "T",
+            "sku": "S030",
+            "version": 1,
+            "quantity": 30
+          },
+          {
+            "tenant": "T",
+            "sku": "S029",
+            "version": 1,
+            "quantity": 29
+          },
+          {
+            "tenant": "T",
+            "sku": "S028",
+            "version": 1,
+            "quantity": 28
+          },
+          {
+            "tenant": "T",
+            "sku": "S027",
+            "version": 1,
+            "quantity": 27
+          },
+          {
+            "tenant": "T",
+            "sku": "S026",
+            "version": 1,
+            "quantity": 26
+          },
+          {
+            "tenant": "T",
+            "sku": "S025",
+            "version": 1,
+            "quantity": 25
+          },
+          {
+            "tenant": "T",
+            "sku": "S024",
+            "version": 1,
+            "quantity": 24
+          },
+          {
+            "tenant": "T",
+            "sku": "S023",
+            "version": 1,
+            "quantity": 23
+          },
+          {
+            "tenant": "T",
+            "sku": "S022",
+            "version": 1,
+            "quantity": 22
+          },
+          {
+            "tenant": "T",
+            "sku": "S021",
+            "version": 1,
+            "quantity": 21
+          },
+          {
+            "tenant": "T",
+            "sku": "S020",
+            "version": 1,
+            "quantity": 20
+          },
+          {
+            "tenant": "T",
+            "sku": "S019",
+            "version": 1,
+            "quantity": 19
+          },
+          {
+            "tenant": "T",
+            "sku": "S018",
+            "version": 1,
+            "quantity": 18
+          },
+          {
+            "tenant": "T",
+            "sku": "S017",
+            "version": 1,
+            "quantity": 17
+          },
+          {
+            "tenant": "T",
+            "sku": "S016",
+            "version": 1,
+            "quantity": 16
+          },
+          {
+            "tenant": "T",
+            "sku": "S015",
+            "version": 1,
+            "quantity": 15
+          },
+          {
+            "tenant": "T",
+            "sku": "S014",
+            "version": 1,
+            "quantity": 14
+          },
+          {
+            "tenant": "T",
+            "sku": "S013",
+            "version": 1,
+            "quantity": 13
+          },
+          {
+            "tenant": "T",
+            "sku": "S012",
+            "version": 1,
+            "quantity": 12
+          },
+          {
+            "tenant": "T",
+            "sku": "S011",
+            "version": 1,
+            "quantity": 11
+          },
+          {
+            "tenant": "T",
+            "sku": "S010",
+            "version": 1,
+            "quantity": 10
+          },
+          {
+            "tenant": "T",
+            "sku": "S009",
+            "version": 1,
+            "quantity": 9
+          },
+          {
+            "tenant": "T",
+            "sku": "S008",
+            "version": 1,
+            "quantity": 8
+          },
+          {
+            "tenant": "T",
+            "sku": "S007",
+            "version": 1,
+            "quantity": 7
+          },
+          {
+            "tenant": "T",
+            "sku": "S006",
+            "version": 1,
+            "quantity": 6
+          },
+          {
+            "tenant": "T",
+            "sku": "S005",
+            "version": 1,
+            "quantity": 5
+          },
+          {
+            "tenant": "T",
+            "sku": "S004",
+            "version": 1,
+            "quantity": 4
+          },
+          {
+            "tenant": "T",
+            "sku": "S003",
+            "version": 1,
+            "quantity": 3
+          },
+          {
+            "tenant": "T",
+            "sku": "S002",
+            "version": 1,
+            "quantity": 2
+          },
+          {
+            "tenant": "T",
+            "sku": "S001",
+            "version": 1,
+            "quantity": 1
+          },
+          {
+            "tenant": "T",
+            "sku": "S000",
+            "version": 1,
+            "quantity": 0
+          },
+          {
+            "tenant": "X",
+            "sku": "BAD",
+            "version": 1,
+            "quantity": -1
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [],
+        "results": [
+          "rejected"
+        ]
+      }
+    },
+    {
+      "id": "TC-MULTI-IDENTITY-LIFECYCLE",
+      "batches": [
+        [
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 1,
+            "quantity": 2
+          },
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 1,
+            "quantity": 9
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 10,
+            "quantity": 8
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 9,
+            "quantity": 90
+          },
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 2,
+            "quantity": 0
+          },
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 3,
+            "quantity": 7
+          }
+        ],
+        [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 11,
+            "quantity": 0
+          },
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 3,
+            "quantity": 70
+          },
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 1,
+            "quantity": 20
+          }
+        ],
+        [
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 3,
+            "quantity": 6
+          },
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 12,
+            "quantity": 5
+          },
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 2,
+            "quantity": 99
+          }
+        ]
+      ],
+      "expected": {
+        "rows": [
+          {
+            "tenant": "A",
+            "sku": "S",
+            "version": 12,
+            "quantity": 5
+          },
+          {
+            "tenant": "A",
+            "sku": "Z",
+            "version": 3,
+            "quantity": 7
+          },
+          {
+            "tenant": "B",
+            "sku": "S",
+            "version": 3,
+            "quantity": 6
+          }
+        ],
+        "results": [
+          "accepted",
+          "accepted",
+          "accepted",
+          "accepted"
+        ]
+      }
+    }
+  ]
+}

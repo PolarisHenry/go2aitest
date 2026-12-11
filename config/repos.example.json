@@ -1,0 +1,15 @@
+{
+  "repos": [
+    {
+      "name": "backend/order-api",
+      "url": "https://github.com/<org>/order-api.git",
+      "branch": "main",
+      "auth_env": "GIT_READ_TOKEN"
+    },
+    {
+      "name": "frontend/web-admin",
+      "url": "https://github.com/<org>/web-admin.git",
+      "branch": "main"
+    }
+  ]
+}

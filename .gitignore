@@ -1,0 +1,28 @@
+# Target repositories under test (cloned or linked locally)
+repos/
+
+# Ephemeral temporary workspace and per-round runtime manifests
+.tmp/
+tests/workflows/
+
+# Dependencies & caches
+**/node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local credentials & runtime outputs
+.env
+.env.*
+config/*.local.json
+*.log
+smoke-result.json
